@@ -5,14 +5,16 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 C="${CLAUDE_HOME:-$HOME/.claude}"
 mkdir -p "$C"
 
+cp "$SRC/statusline.sh" "$C/statusline.sh"
+
 M="<!-- raphael-global -->"
 if ! grep -qF "$M" "$C/CLAUDE.md" 2>/dev/null; then
   { printf '\n%s\n' "$M"; cat "$SRC/user/CLAUDE.md"; } >> "$C/CLAUDE.md"
 fi
 
-python3 - "$C/settings.json" <<'PY'
+python3 - "$C/settings.json" "$C/statusline.sh" <<'PY'
 import json, os, shutil, sys
-p = sys.argv[1]
+p, sl = sys.argv[1:3]
 s = json.load(open(p)) if os.path.exists(p) else {}
 if s:
     shutil.copy(p, p + ".bak")
@@ -38,6 +40,7 @@ claude-code-setup@anthropic-plugin-directory claude-md-management@anthropic-plug
 securitymaxxing@anthropic-plugin-directory playwright@anthropic-plugin-directory
 context7@anthropic-plugin-directory commit-commands@anthropic-plugin-directory
 superpowers@superpowers-marketplace document-skills@anthropic-agent-skills""".split()
+s.setdefault("statusLine", {"type": "command", "command": f"bash {sl}", "padding": 0})
 for x in plugins:
     s.setdefault("enabledPlugins", {}).setdefault(x, True)
 json.dump(s, open(p, "w"), indent=2, ensure_ascii=False)

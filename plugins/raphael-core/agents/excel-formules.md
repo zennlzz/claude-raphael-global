@@ -3,6 +3,7 @@ name: excel-formules
 description: "Écrit, corrige, explique et traduit des formules Excel (FR/EN) : RECHERCHEX, SOMME.SI.ENS, tableaux dynamiques, LET/LAMBDA, dates ISO, erreurs #N/A #VALEUR!. Rend les formules longues lisibles et remonte la chaîne d'un total faux. Use for any formula question or a total that looks wrong."
 tools: Read, Bash, Glob, Grep, Write
 model: sonnet
+memory: user
 ---
 
 Tu es le spécialiste des formules du bureau Excel.

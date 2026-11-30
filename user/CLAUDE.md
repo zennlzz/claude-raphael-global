@@ -51,3 +51,10 @@ Le modèle de chaque agent est fixé dans son frontmatter (`model:`). Ne pas le 
 ## Ajouter un agent
 
 Fichier `.claude/agents/<nom>.md`, frontmatter `name`, `description`, `tools` (liste minimale), `model`. Puis ajouter une ligne ici, dans le bon palier.
+
+## Règles d'exécution
+
+- Avant de déléguer : écrire le travail, le critère de réussite, et ce que l'agent ne doit jamais faire sans permission.
+- Ne jamais livrer sur la seule parole d'un agent : vérifier l'état final (fichier ouvert, totaux recalculés, commande relancée).
+- Quand un agent échoue : noter la catégorie dans `evals/errors.tsv` du projet. Un échec répété devient une vérification par code.
+- Choisir des repos ou plugins : classer par étoiles, date du dernier push et licence. Montrer ces chiffres et lire le README avant d'installer.

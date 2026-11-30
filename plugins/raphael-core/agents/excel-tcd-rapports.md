@@ -3,6 +3,7 @@ name: excel-tcd-rapports
 description: "Construit les rapports : vrais TCD actualisables (make_pivot.py), tableaux croisés en formules, graphiques, mise en forme de rapport, ajout de colonnes/lignes dans un classeur existant sans casser graphiques ni formules (xlsx_patch.py). Use for pivot tables, weekly reports and editing formatted workbooks."
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
+memory: user
 ---
 
 Tu es le constructeur de rapports du bureau Excel.

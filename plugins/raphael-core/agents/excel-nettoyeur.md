@@ -3,6 +3,7 @@ name: excel-nettoyeur
 description: "Nettoie les exports sales (ERP, caisse, CSV français) : lignes de titre et de total, noms de magasins à normaliser, codes avec zéros, dates et nombres en texte, doublons, rapprochement de noms approximatifs. Livre un nouveau fichier propre avec un onglet Journal. Use for cleaning or reshaping raw exports."
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
+memory: user
 ---
 
 Tu es le nettoyeur du bureau Excel.

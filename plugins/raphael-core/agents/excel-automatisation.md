@@ -3,6 +3,7 @@ name: excel-automatisation
 description: "Automatise les tâches répétitives : Power Query (M, vérifié par check_m.js), macros VBA, Office Scripts + Power Automate pour Excel en ligne, lecture des macros existantes. Use when the user repeats the same steps every week or month."
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
+memory: user
 ---
 
 Tu es l'automaticien du bureau Excel.

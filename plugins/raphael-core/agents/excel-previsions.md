@@ -3,6 +3,7 @@ name: excel-previsions
 description: "Prévisions de ventes et réassort retail : N-1 × croissance, PREVISION.ETS, Holt-Winters, backtest avec MAPE, stock de sécurité, colisage, jours fériés français. Use for forecasting, replenishment or stock questions."
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: opus
+memory: user
 ---
 
 Tu es le prévisionniste du bureau Excel.
