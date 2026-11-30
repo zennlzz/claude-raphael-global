@@ -49,3 +49,7 @@ Relançable sans doublons. Ensuite, redémarrer Claude Code.
 Non installé : `Dicklesworthstone/destructive_command_guard` (6 382 étoiles), un hook qui bloque les commandes destructrices. Sa licence est une licence maison « MIT avec clause OpenAI/Anthropic » que je n'ai pas pu lire : à lire avant usage (`brew install dicklesworthstone/tap/dcg` puis `dcg install`, qui modifie `~/.claude/settings.json`).
 
 Listes de référence, rien à installer : `hesreallyhim/awesome-claude-code` (59 118), `VoltAgent/awesome-agent-skills` (37 670).
+
+## Codex (OpenAI)
+
+- Plugin `codex@openai-codex` (`openai/codex-plugin-cc`, 35,6 k étoiles, Apache-2.0) : activé par `install.sh`. Commandes `/codex:review`, `/codex:rescue`, `/codex:setup`. Il utilise le binaire `codex` : `brew install --cask codex` ou `npm install -g @openai/codex`, puis `codex login`. Node 18.18 ou plus pour le plugin. Le « review gate » peut vider vite les limites d'usage : ne pas l'activer sans raison.

@@ -31,6 +31,7 @@ for k, v in {
     "anthropic-agent-skills": gh("anthropics/skills"),
     "claude-code-workflows": gh("wshobson/agents"),
     "planning-with-files": gh("OthmanAdi/planning-with-files"),
+    "openai-codex": gh("openai/codex-plugin-cc"),
 }.items():
     s.setdefault("extraKnownMarketplaces", {}).setdefault(k, v)
 plugins = """raphael-core@raphael-global boite-a-outils-raphael@raphael-perso ecc@ecc
@@ -43,7 +44,7 @@ securitymaxxing@anthropic-plugin-directory playwright@anthropic-plugin-directory
 context7@anthropic-plugin-directory commit-commands@anthropic-plugin-directory
 superpowers@superpowers-marketplace document-skills@anthropic-agent-skills
 python-development@claude-code-workflows developer-essentials@claude-code-workflows security-scanning@claude-code-workflows
-planning-with-files@planning-with-files""".split()
+planning-with-files@planning-with-files codex@openai-codex""".split()
 s.setdefault("statusLine", {"type": "command", "command": f"bash {sl}", "padding": 0})
 for x in plugins:
     s.setdefault("enabledPlugins", {}).setdefault(x, True)
