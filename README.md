@@ -44,4 +44,8 @@ Relançable sans doublons. Ensuite, redémarrer Claude Code.
 | `OthmanAdi/planning-with-files` | 28 308 | plugin `planning-with-files` : plan sur disque réinjecté à chaque tour. Benchmarks fournis par l'auteur seulement |
 | `matt1398/claude-devtools` | 4 057 | Optionnel, hors script : `brew install --cask claude-devtools` (macOS) ou `docker run -p 3456:3456 -v ~/.claude:/data/.claude:ro claude-devtools` après `docker build -t claude-devtools .` dans son dépôt. Montre les arbres de sous-agents, tokens et coût par agent ; usage par modèle et mise à jour en direct non confirmés |
 
+| `haris-musa/excel-mcp-server` | 4 390 | Serveur MCP (environ 50 outils : classeurs, formules, TCD, graphiques ; Excel non requis). Activé par `EXCEL_DIR="$HOME/Documents/excel" bash install.sh`, nécessite `uv`. Édition VBA coupée par défaut |
+
+Non installé : `Dicklesworthstone/destructive_command_guard` (6 382 étoiles), un hook qui bloque les commandes destructrices. Sa licence est une licence maison « MIT avec clause OpenAI/Anthropic » que je n'ai pas pu lire : à lire avant usage (`brew install dicklesworthstone/tap/dcg` puis `dcg install`, qui modifie `~/.claude/settings.json`).
+
 Listes de référence, rien à installer : `hesreallyhim/awesome-claude-code` (59 118), `VoltAgent/awesome-agent-skills` (37 670).

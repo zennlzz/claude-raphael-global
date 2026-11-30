@@ -50,3 +50,12 @@ for x in plugins:
 json.dump(s, open(p, "w"), indent=2, ensure_ascii=False)
 PY
 echo "OK : marketplaces, plugins et règle de routage activés dans $C"
+
+# Serveur MCP Excel (haris-musa/excel-mcp-server) : seulement si EXCEL_DIR est défini, claude et uvx sont présents.
+# Exemple : EXCEL_DIR="$HOME/Documents/excel" bash install.sh
+if [ -n "${EXCEL_DIR:-}" ] && command -v claude >/dev/null && command -v uvx >/dev/null; then
+  claude mcp add excel --scope user -- uvx excel-mcp-server stdio --allow-dir "$EXCEL_DIR" \
+    || echo "MCP excel : déjà ajouté ou échec, voir 'claude mcp list'"
+else
+  echo "MCP excel ignoré : définir EXCEL_DIR et installer uv + claude pour l'activer"
+fi
