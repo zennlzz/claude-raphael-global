@@ -33,3 +33,15 @@ Relançable sans doublons. Ensuite, redémarrer Claude Code.
 ## Règles et évaluations
 
 `user/CLAUDE.md` contient les règles d'exécution. `evals/` contient la méthode et `errors.tsv`. Les agents Excel ont `memory: user` (champ lu dans la doc, effet non testé).
+
+## Outils et dépôts ajoutés (étoiles GitHub au 30 nov. 2026)
+
+| Dépôt | Étoiles | Comment |
+|---|---|---|
+| `ccusage/ccusage` | 19 681 | `npx ccusage` (status line, `daily --breakdown`) |
+| `microsoft/markitdown` | 199 147 | `bash tools.sh` |
+| `wshobson/agents` | 43 087 | marketplace `claude-code-workflows`; seuls `python-development`, `developer-essentials`, `security-scanning` sont activés (93 plugins au total, n'en activer que ce qui sert) |
+| `OthmanAdi/planning-with-files` | 28 308 | plugin `planning-with-files` : plan sur disque réinjecté à chaque tour. Benchmarks fournis par l'auteur seulement |
+| `matt1398/claude-devtools` | 4 057 | Optionnel, hors script : `brew install --cask claude-devtools` (macOS) ou `docker run -p 3456:3456 -v ~/.claude:/data/.claude:ro claude-devtools` après `docker build -t claude-devtools .` dans son dépôt. Montre les arbres de sous-agents, tokens et coût par agent ; usage par modèle et mise à jour en direct non confirmés |
+
+Listes de référence, rien à installer : `hesreallyhim/awesome-claude-code` (59 118), `VoltAgent/awesome-agent-skills` (37 670).
