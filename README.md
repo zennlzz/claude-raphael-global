@@ -18,7 +18,7 @@ Relançable sans doublons. Ensuite, redémarrer Claude Code.
 
 ## Limites connues
 
-- Les noms de marketplaces `superpowers-marketplace` et `anthropic-agent-skills` n'ont pas été vérifiés.
+- Le nom de marketplace `anthropic-agent-skills` n'a pas été vérifié. `superpowers` a été retiré à la demande de l'utilisateur.
 - Dépôt privé : Claude Code doit avoir un accès GitHub à `zennlzz`.
 - Chaque plugin activé ajoute ses descriptions de skills au contexte de chaque session.
 
