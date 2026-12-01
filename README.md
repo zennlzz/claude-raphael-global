@@ -53,3 +53,7 @@ Listes de référence, rien à installer : `hesreallyhim/awesome-claude-code` (5
 ## Codex (OpenAI)
 
 - Plugin `codex@openai-codex` (`openai/codex-plugin-cc`, 35,6 k étoiles, Apache-2.0) : activé par `install.sh`. Commandes `/codex:review`, `/codex:rescue`, `/codex:setup`. Il utilise le binaire `codex` : `brew install --cask codex` ou `npm install -g @openai/codex`, puis `codex login`. Node 18.18 ou plus pour le plugin. Le « review gate » peut vider vite les limites d'usage : ne pas l'activer sans raison.
+
+## Test
+
+`bash check.sh` : lecture seule. Vérifie que les 50 dépôts de `repos.txt` répondent sur GitHub, que la config `~/.claude` est en place, que les outils (markitdown, codex, uv, npx, ccusage, token-monitor...) tournent, et que les bibliothèques Python optionnelles sont présentes. Affiche OK, ECHEC ou « optionnel absent » pour chaque ligne, puis un total. Code de sortie 0 seulement s'il n'y a aucun ECHEC.
