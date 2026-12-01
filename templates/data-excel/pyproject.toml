@@ -12,10 +12,15 @@ dependencies = [
     "openpyxl>=3.1.5",
     "marimo>=0.9.20",
     "markitdown[all]>=0.1.0",
+    "fastexcel>=0.12.0",
+    "xlsxwriter>=3.2.0",
+    "great-tables>=0.14.0",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3.0",
     "ruff>=0.7.0",
+    "pyright>=1.1.390",
+    "pre-commit>=4.0.0",
 ]

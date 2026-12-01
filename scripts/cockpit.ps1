@@ -20,6 +20,9 @@ $MonitorCmd = if (Test-Path $MonitorDir) {
     "Write-Host 'Claude-Code-Agent-Monitor non installé dans $MonitorDir' -ForegroundColor Yellow; npx ccusage@latest blocks --live"
 }
 
+$GitCmd = "if (Get-Command lazygit -ErrorAction SilentlyContinue) { lazygit } else { Write-Host 'lazygit absent : winget install --id JesseDuffield.lazygit -e' -ForegroundColor Yellow }"
+$SqlCmd = "if (Get-Command harlequin -ErrorAction SilentlyContinue) { harlequin } else { Write-Host 'harlequin absent : uv tool install harlequin' -ForegroundColor Yellow }"
+
 Start-Process wt.exe -ArgumentList @(
     "-d", $ProjectDir,
     "new-tab", "--title", "Claude Cockpit",
@@ -27,5 +30,10 @@ Start-Process wt.exe -ArgumentList @(
     ";", "split-pane", "-V", "-s", "0.42", "-d", $ProjectDir,
     $Shell, "-NoExit", "-Command", "claude-monitor",
     ";", "split-pane", "-H", "-s", "0.50", "-d", $ProjectDir,
-    $Shell, "-NoExit", "-Command", $MonitorCmd
+    $Shell, "-NoExit", "-Command", $MonitorCmd,
+    ";", "new-tab", "--title", "Git & SQL", "-d", $ProjectDir,
+    $Shell, "-NoExit", "-Command", $GitCmd,
+    ";", "split-pane", "-V", "-d", $ProjectDir,
+    $Shell, "-NoExit", "-Command", $SqlCmd,
+    ";", "focus-tab", "-t", "0"
 )

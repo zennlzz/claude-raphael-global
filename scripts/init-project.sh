@@ -24,11 +24,13 @@ cd "$NOM"
 
 sed "s/projet-[a-z-]*/$NOM/g" "$GLOBAL_REPO/templates/$ESCOUADE/pyproject.toml" > pyproject.toml
 
-if [ "$ESCOUADE" = "data-excel" ]; then
-  cp "$GLOBAL_REPO/mcp/project-excel.mcp.json" .mcp.json
-else
-  cp "$GLOBAL_REPO/mcp/project-github.mcp.json" .mcp.json
-fi
+case "$ESCOUADE" in
+  data-excel)    MCP_PRESET="project-excel" ;;
+  app-streamlit) MCP_PRESET="project-web-ui" ;;
+  forecast)      MCP_PRESET="project-pro-code" ;;
+esac
+cp "$GLOBAL_REPO/mcp/$MCP_PRESET.mcp.json" .mcp.json
+cp "$GLOBAL_REPO/templates/common/.pre-commit-config.yaml" .pre-commit-config.yaml
 
 mkdir -p src tests data
 : > src/__init__.py
@@ -44,6 +46,9 @@ EOF
 
 git init -q
 uv sync
+if uv run pre-commit --version >/dev/null 2>&1; then
+  uv run pre-commit install
+fi
 if command -v code-review-graph >/dev/null 2>&1; then
   code-review-graph install
 fi

@@ -34,6 +34,17 @@ ObservedObserver/streamlit-shadcn-ui
 # cockpit (hors Claude Code, aucun coût de contexte)
 Maciek-roboblog/Claude-Code-Usage-Monitor
 hoangsonww/Claude-Code-Agent-Monitor
+# extension cockpit pro
+smtg-ai/claude-squad
+google-gemini/gemini-cli
+oraios/serena
+microsoft/playwright-mcp
+jesseduffield/lazygit
+tconbeer/harlequin
+sxyazi/yazi
+zellij-org/zellij
+gitleaks/gitleaks
+obra/superpowers
 # référence
 anthropics/claude-plugins-official
 modelcontextprotocol/servers

@@ -7,6 +7,18 @@ uv tool install "markitdown[all]"     # forme uv non documentée par le README d
 uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
 uv tool install claude-monitor
 uv tool install code-review-graph     # puis, par projet : code-review-graph install
+uv tool install -p 3.13 serena-agent  # MCP par projet : serena start-mcp-server --context claude-code --project-from-cwd
+uv tool install harlequin             # IDE SQL DuckDB (DuckDB inclus ; l'extra [duckdb] de la spec n'est pas documenté)
+
+if command -v brew >/dev/null; then
+  brew install tmux gh lazygit yazi gitleaks claude-squad zellij
+  ln -sf "$(brew --prefix)/bin/claude-squad" "$(brew --prefix)/bin/cs"
+else
+  echo "Homebrew absent : installer à la main tmux, gh, lazygit, yazi, gitleaks, claude-squad (zellij optionnel)"
+fi
+
+# gemini-cli : plus d'offre gratuite individuelle d'après son README (Code Assist payant ou clé API) ; envoie tes prompts à Google
+if command -v npm >/dev/null; then npm install -g @google/gemini-cli; fi
 
 if command -v npm >/dev/null; then npm install -g ccusage; else echo "npm absent : brew install node (ccusage ignoré)"; fi
 

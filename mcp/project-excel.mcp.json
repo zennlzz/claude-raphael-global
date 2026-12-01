@@ -11,6 +11,10 @@
     "excel": {
       "command": "uvx",
       "args": ["excel-mcp-server", "stdio"]
+    },
+    "serena": {
+      "command": "serena",
+      "args": ["start-mcp-server", "--context", "claude-code", "--project-from-cwd"]
     }
   }
 }

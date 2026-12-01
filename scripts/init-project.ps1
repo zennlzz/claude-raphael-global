@@ -13,8 +13,13 @@ Set-Location $Nom
 $Pyproject = (Get-Content "$GlobalRepo\templates\$Escouade\pyproject.toml" -Raw) -replace 'projet-[a-z-]+', $Nom
 [System.IO.File]::WriteAllText((Join-Path (Get-Location) "pyproject.toml"), $Pyproject, $Utf8NoBom)
 
-$McpSource = if ($Escouade -eq "data-excel") { "$GlobalRepo\mcp\project-excel.mcp.json" } else { "$GlobalRepo\mcp\project-github.mcp.json" }
-Copy-Item $McpSource ".\.mcp.json"
+$McpPreset = switch ($Escouade) {
+    "data-excel"    { "project-excel" }
+    "app-streamlit" { "project-web-ui" }
+    "forecast"      { "project-pro-code" }
+}
+Copy-Item "$GlobalRepo\mcp\$McpPreset.mcp.json" ".\.mcp.json"
+Copy-Item "$GlobalRepo\templates\common\.pre-commit-config.yaml" ".\.pre-commit-config.yaml"
 
 New-Item -ItemType Directory -Path "src", "tests", "data" -Force | Out-Null
 [System.IO.File]::WriteAllText((Join-Path (Get-Location) "src\__init__.py"), "", $Utf8NoBom)
@@ -23,6 +28,10 @@ New-Item -ItemType Directory -Path "src", "tests", "data" -Force | Out-Null
 
 git init -q
 uv sync
+uv run pre-commit --version *> $null
+if ($LASTEXITCODE -eq 0) {
+    uv run pre-commit install
+}
 if (Get-Command code-review-graph -ErrorAction SilentlyContinue) {
     code-review-graph install
 }

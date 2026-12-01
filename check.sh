@@ -50,6 +50,11 @@ has codex && ok "codex CLI" || ko "codex CLI" "brew install --cask codex puis co
 has claude && claude mcp list 2>/dev/null | grep -qi context7 && ok "MCP context7" || ko "MCP context7" "claude mcp add context7 --scope user -- npx -y @upstash/context7-mcp"
 [ -d "$HOME/tools/Claude-Code-Agent-Monitor" ] && ok "Agent-Monitor cloné" || sk "Agent-Monitor (~/tools, Node 22.22+)"
 
+echo "== 3b. Extension Cockpit Pro (optionnel)"
+for t in tmux gh lazygit yazi gitleaks cs gemini harlequin serena zellij; do
+  has "$t" && ok "$t" || sk "$t"
+done
+
 echo "== 4. Escouades (par projet, dans un dossier de projet : uv run python -c 'import ...')"
 for m in polars duckdb pydantic pandera xlwings marimo statsforecast mlforecast streamlit st_aggrid streamlit_echarts; do
   python3 -c "import $m" 2>/dev/null && ok "$m (python global)" || sk "$m"
