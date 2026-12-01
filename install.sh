@@ -1,62 +1,52 @@
 #!/usr/bin/env bash
-# Active la config au niveau UTILISATEUR (~/.claude), pour tous les projets.
+# Noyau léger au niveau UTILISATEUR (~/.claude). Les escouades s'activent par projet : new-project.sh
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"
 C="${CLAUDE_HOME:-$HOME/.claude}"
 mkdir -p "$C"
 
-cp "$SRC/statusline.sh" "$C/statusline.sh"
+python3 - "$C/CLAUDE.md" "$SRC/user/CLAUDE.md" <<'PY'
+import os, sys
+dst, src = sys.argv[1:3]
+a, b = "<!-- raphael-global -->", "<!-- /raphael-global -->"
+t = open(dst, encoding="utf-8").read() if os.path.exists(dst) else ""
+if a in t:  # ancien bloc : jusqu'au marqueur de fin, sinon jusqu'à la fin du fichier (anciennes versions)
+    i = t.index(a); j = t.find(b, i)
+    t = t[:i] + (t[j + len(b):] if j >= 0 else "")
+t = t.rstrip() + "\n\n" + a + "\n" + open(src, encoding="utf-8").read().rstrip() + "\n" + b + "\n"
+open(dst, "w", encoding="utf-8").write(t)
+PY
 
-M="<!-- raphael-global -->"
-if ! grep -qF "$M" "$C/CLAUDE.md" 2>/dev/null; then
-  { printf '\n%s\n' "$M"; cat "$SRC/user/CLAUDE.md"; } >> "$C/CLAUDE.md"
-fi
-
-python3 - "$C/settings.json" "$C/statusline.sh" <<'PY'
+python3 - "$C/settings.json" <<'PY'
 import json, os, shutil, sys
-p, sl = sys.argv[1:3]
+p = sys.argv[1]
 s = json.load(open(p)) if os.path.exists(p) else {}
 if s:
     shutil.copy(p, p + ".bak")
-gh = lambda repo, ref=None: {"source": {"source": "github", "repo": repo, **({"ref": ref} if ref else {})}}
-for k, v in {
-    "raphael-global": gh("zennlzz/claude-raphael-global"),
-    "raphael-perso": gh("zennlzz/agents-claude-raphael"),
-    "ecc": gh("affaan-m/ECC", "v2.2.3"),
-    "claude-code-skills": gh("alirezarezvani/claude-skills"),
-    "ponytail": gh("DietrichGebert/ponytail"),
-    "caveman": gh("JuliusBrussee/caveman"),
-    "claude-hud": gh("jarrodwatts/claude-hud"),
-    "anthropic-agent-skills": gh("anthropics/skills"),
-    "claude-code-workflows": gh("wshobson/agents"),
-    "planning-with-files": gh("OthmanAdi/planning-with-files"),
-    "openai-codex": gh("openai/codex-plugin-cc"),
-}.items():
-    s.setdefault("extraKnownMarketplaces", {}).setdefault(k, v)
-plugins = """raphael-core@raphael-global boite-a-outils-raphael@raphael-perso ecc@ecc
-engineering-skills@claude-code-skills engineering-advanced-skills@claude-code-skills product-skills@claude-code-skills
-marketing-skills@claude-code-skills ra-qm-skills@claude-code-skills pm-skills@claude-code-skills
-c-level-skills@claude-code-skills business-growth-skills@claude-code-skills finance-skills@claude-code-skills
-ponytail@ponytail caveman@caveman claude-hud@claude-hud
-claude-code-setup@anthropic-plugin-directory claude-md-management@anthropic-plugin-directory
-securitymaxxing@anthropic-plugin-directory playwright@anthropic-plugin-directory
-context7@anthropic-plugin-directory commit-commands@anthropic-plugin-directory
-document-skills@anthropic-agent-skills
-python-development@claude-code-workflows developer-essentials@claude-code-workflows security-scanning@claude-code-workflows
-planning-with-files@planning-with-files codex@openai-codex""".split()
-s.setdefault("statusLine", {"type": "command", "command": f"bash {sl}", "padding": 0})
-for x in plugins:
-    s.setdefault("enabledPlugins", {}).setdefault(x, True)
-s.get("enabledPlugins", {}).pop("superpowers@superpowers-marketplace", None)  # retiré à ta demande
+gh = lambda repo: {"source": {"source": "github", "repo": repo}}
+mk = s.setdefault("extraKnownMarketplaces", {})
+for k, v in {"raphael-global": gh("zennlzz/claude-raphael-global"), "raphael-perso": gh("zennlzz/agents-claude-raphael"),
+             "anthropic-agent-skills": gh("anthropics/skills"), "claude-hud": gh("jarrodwatts/claude-hud"),
+             "openai-codex": gh("openai/codex-plugin-cc")}.items():  # openai-codex : défini, plugin activé à la demande
+    mk.setdefault(k, v)
+ep = s.setdefault("enabledPlugins", {})
+for x in ("raphael-core@raphael-global", "boite-a-outils-raphael@raphael-perso", "document-skills@anthropic-agent-skills",
+          "context7@anthropic-plugin-directory", "claude-hud@claude-hud"):
+    ep.setdefault(x, True)
+# retiré du noyau : les méga-packs et doublons des anciennes versions de ce script
+for x in ("ecc@ecc ponytail@ponytail caveman@caveman claude-code-setup@anthropic-plugin-directory "
+          "claude-md-management@anthropic-plugin-directory securitymaxxing@anthropic-plugin-directory "
+          "playwright@anthropic-plugin-directory commit-commands@anthropic-plugin-directory "
+          "superpowers@superpowers-marketplace python-development@claude-code-workflows "
+          "developer-essentials@claude-code-workflows security-scanning@claude-code-workflows "
+          "planning-with-files@planning-with-files codex@openai-codex").split():
+    ep.pop(x, None)
+for x in [k for k in ep if k.endswith("@claude-code-skills")]:
+    ep.pop(x)
+for x in ("ecc", "claude-code-skills", "ponytail", "caveman", "claude-code-workflows", "planning-with-files", "superpowers-marketplace"):
+    mk.pop(x, None)
+if "statusline.sh" in s.get("statusLine", {}).get("command", ""):
+    s.pop("statusLine")  # la status line passe à claude-hud : /claude-hud:setup
 json.dump(s, open(p, "w"), indent=2, ensure_ascii=False)
 PY
-echo "OK : marketplaces, plugins et règle de routage activés dans $C"
-
-# Serveur MCP Excel (haris-musa/excel-mcp-server) : seulement si EXCEL_DIR est défini, claude et uvx sont présents.
-# Exemple : EXCEL_DIR="$HOME/Documents/excel" bash install.sh
-if [ -n "${EXCEL_DIR:-}" ] && command -v claude >/dev/null && command -v uvx >/dev/null; then
-  claude mcp add excel --scope user -- uvx excel-mcp-server stdio --allow-dir "$EXCEL_DIR" \
-    || echo "MCP excel : déjà ajouté ou échec, voir 'claude mcp list'"
-else
-  echo "MCP excel ignoré : définir EXCEL_DIR et installer uv + claude pour l'activer"
-fi
+echo "OK : noyau installé dans $C. Redémarre Claude Code, puis tape /claude-hud:setup"

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "excel": { "command": "uvx", "args": ["excel-mcp-server", "stdio", "--allow-dir", "__DIR__"] }
+  }
+}

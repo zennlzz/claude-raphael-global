@@ -58,3 +58,12 @@ Fichier `.claude/agents/<nom>.md`, frontmatter `name`, `description`, `tools` (l
 - Ne jamais livrer sur la seule parole d'un agent : vérifier l'état final (fichier ouvert, totaux recalculés, commande relancée).
 - Quand un agent échoue : noter la catégorie dans `evals/errors.tsv` du projet. Un échec répété devient une vérification par code.
 - Choisir des repos ou plugins : classer par étoiles, date du dernier push et licence. Montrer ces chiffres et lire le README avant d'installer.
+
+## Architecture : noyau léger, escouades par projet
+
+- Global minimal : seulement les règles ci-dessus, context7, claude-hud et les skills officiels. Rien d'autre ne se charge au démarrage.
+- MCP par projet : github-mcp-server et excel-mcp-server vont dans le `.mcp.json` du projet concerné (`new-project.sh`), jamais en global.
+- Un template uv par escouade (`squads/`) : data-excel, forecast, app-streamlit. Démarrer un projet : `bash new-project.sh <escouade> <dossier>`.
+- spec-kit ou planning-with-files sur un même dépôt, jamais les deux.
+- Cadrer d'abord (spec-kit : `specify init --here --force --integration claude`), coder ensuite.
+- Hors noyau, à activer à la demande : openai/codex-plugin-cc (`/plugin install codex@openai-codex`, contre-audit), caveman (exploration seulement, jamais sur un livrable).
