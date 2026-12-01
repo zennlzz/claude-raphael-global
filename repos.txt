@@ -10,6 +10,7 @@ microsoft/markitdown
 jarrodwatts/claude-hud
 ccusage/ccusage
 astral-sh/uv
+wshobson/agents
 # jokers
 trailofbits/claude-code-devcontainer
 openai/codex-plugin-cc
@@ -30,6 +31,9 @@ streamlit/streamlit
 PablocFonseca/streamlit-aggrid
 andfanilo/streamlit-echarts
 ObservedObserver/streamlit-shadcn-ui
+# cockpit (hors Claude Code, aucun coût de contexte)
+Maciek-roboblog/Claude-Code-Usage-Monitor
+hoangsonww/Claude-Code-Agent-Monitor
 # référence
 anthropics/claude-plugins-official
 modelcontextprotocol/servers

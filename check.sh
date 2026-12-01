@@ -16,13 +16,14 @@ done < "$D/repos.txt"
 
 echo "== 2. Noyau Claude Code ($C)"
 [ -f "$C/settings.json" ] && ok "settings.json" || ko "settings.json" "lancer install.sh"
-grep -qF "/raphael-global" "$C/CLAUDE.md" 2>/dev/null && ok "CLAUDE.md : règles de routage et architecture" || ko "CLAUDE.md" "lancer install.sh"
+[ -L "$C/CLAUDE.md" ] && ok "CLAUDE.md lié au dépôt" || ko "CLAUDE.md" "lancer install.sh"
+[ -L "$C/skills" ] && ok "skills lié au dépôt" || ko "skills" "lancer install.sh"
 python3 - "$C/settings.json" <<'PY'
 import json, sys, os
 try: s = json.load(open(sys.argv[1]))
 except Exception as e: print("  ECHEC settings.json illisible ->", e); sys.exit()
 ep = s.get("enabledPlugins", {})
-core = ["raphael-core@raphael-global", "document-skills@anthropic-agent-skills", "context7@anthropic-plugin-directory", "claude-hud@claude-hud"]
+core = ["raphael-core@raphael-global", "document-skills@anthropic-agent-skills", "claude-hud@claude-hud", "codex@openai-codex", "planning-with-files@planning-with-files", "python-development@claude-code-workflows", "comprehensive-review@claude-code-workflows"]
 for k in core: print(f"  OK    plugin {k}" if ep.get(k) else f"  ECHEC plugin {k} -> lancer install.sh")
 extra = [k for k in ep if k not in core + ["boite-a-outils-raphael@raphael-perso"]]
 print(f"  OK    aucun plugin en trop" if not extra else f"  -     {len(extra)} autres plugins activés : " + ", ".join(extra))
@@ -40,11 +41,14 @@ has claude && ok "claude $(claude --version 2>/dev/null | head -1)" || ko claude
 has uv && ok "uv" || ko uv "brew install uv"
 has markitdown && markitdown --help >/dev/null 2>&1 && ok "markitdown" || ko markitdown "bash tools.sh, ~/.local/bin dans le PATH"
 has specify && ok "specify (spec-kit)" || ko specify "bash tools.sh"
+has claude-monitor && ok "claude-monitor" || ko claude-monitor "bash tools.sh"
 has code-review-graph && ok "code-review-graph" || ko code-review-graph "bash tools.sh"
 has npx && { timeout 60 npx -y ccusage --help >/dev/null 2>&1 && ok "ccusage" || ko ccusage "npx -y ccusage a échoué"; } || ko npx "brew install node"
 [ -f "$C/hooks/subagent-log.py" ] || [ -d "$C/plugins" ] && ok "hook sous-agents (via raphael-core)" || ko "hook sous-agents" "installer raphael-core"
 [ -s "$C/subagent-log.tsv" ] && ok "journal des sous-agents ($(wc -l < "$C/subagent-log.tsv") lignes)" || sk "journal vide : il se remplit au premier sous-agent lancé"
-has codex && sk "codex CLI présent" || sk "codex CLI (joker : brew install --cask codex)"
+has codex && ok "codex CLI" || ko "codex CLI" "brew install --cask codex puis codex login"
+has claude && claude mcp list 2>/dev/null | grep -qi context7 && ok "MCP context7" || ko "MCP context7" "claude mcp add context7 --scope user -- npx -y @upstash/context7-mcp"
+[ -d "$HOME/tools/Claude-Code-Agent-Monitor" ] && ok "Agent-Monitor cloné" || sk "Agent-Monitor (~/tools, Node 22.22+)"
 
 echo "== 4. Escouades (par projet, dans un dossier de projet : uv run python -c 'import ...')"
 for m in polars duckdb pydantic pandera xlwings marimo statsforecast mlforecast streamlit st_aggrid streamlit_echarts; do
