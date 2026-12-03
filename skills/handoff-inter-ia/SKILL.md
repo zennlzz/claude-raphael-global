@@ -27,5 +27,13 @@ Chaque assistant reste autonome seul. Le relais sert à croiser les avis, pas à
 3. Retirer tout secret, jeton, adresse, donnée personnelle ou fichier pro brut.
 4. Relire l'extrait une fois : si un doute subsiste sur un élément, le retirer.
 
+## Préparer un pack avec `repomix`
+Toujours filtrer : jamais un dépôt entier par défaut. Écrire le pack hors du dépôt.
+
+- Gemini (T0/T1) : `repomix --include "src/**,README.md" --ignore "**/.env*,data/**,**/*.csv,**/*.xlsx" -o ../pack-gemini.xml`
+- ChatGPT gratuit : le plus petit extrait possible, `repomix --include "src/module.py" -o ../extrait.xml`, puis anonymiser à la main (section précédente).
+
+La détection de secrets de `repomix` reste activée (pas de `--no-security-check`) mais n'anonymise rien et ne remplace pas la relecture. T2 : aucun pack.
+
 ## Au retour
 Traiter la réponse comme une hypothèse. La vérifier par une preuve déterministe avant de l'intégrer. Si elle contredit le code réel, le dire plutôt que de s'aligner.

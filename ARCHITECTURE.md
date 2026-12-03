@@ -117,6 +117,12 @@ Règle : on ne simule jamais une validation impossible dans l'environnement cour
 | Conversion de documents en Markdown | `markitdown` |
 | Cadrage d'un gros projet | `spec-kit` ou `planning-with-files`, jamais les deux |
 | Évolution de ce dépôt | skill `os-ingenierie` |
+| Version de Node par projet | `mise` |
+| Lancer les contrôles d'un projet | `just check` |
+| Chercher ou réécrire du code par structure | `ast-grep` |
+| Workflow GitHub Actions modifié | `actionlint` |
+| Pack de fichiers pour un autre assistant | `repomix` (filtres stricts) |
+| Relire un diff côte à côte | `lazygit` avec `delta` (voir README) |
 
 Modèle des subagents : opus pour la conception, sonnet pour la production, haiku pour la lecture seule (déclaré dans l'en-tête de chaque agent du plugin `raphael-core`).
 
@@ -132,10 +138,14 @@ Modèle des subagents : opus pour la conception, sonnet pour la production, haik
 Ajouter dans le projet, jamais ici : `.claude/CLAUDE.md` (règles de domaine, vocabulaire, invariants) et `.claude/skills/<nom>/SKILL.md`. Le socle fournit la méthode, le projet fournit le sens.
 
 ## 8. Arbitrages
-- `config/core.json` est la source unique des plugins, marketplaces et outils : les deux scripts `bootstrap-host` le lisent, aucune liste n'est dupliquée.
+- `config/core.json` est la source unique des plugins, marketplaces et outils : `bootstrap-host.sh` le lit, aucune liste n'est dupliquée.
 - Les noms de projet sont validés par motif et les jetons remplacés sans `sed`, pour qu'un nom ne puisse injecter de motif.
 - `cockpit.sh` ne détruit jamais une session tmux existante (`--reset` pour la recréer).
-- `.mcp.json` du preset `project-data` restreint le serveur Excel au dossier du projet (`--allow-dir`).
+- Le serveur Excel est isolé dans le preset optionnel `project-excel` (`--excel`), restreint au dossier du projet (`--allow-dir`).
 - Le serveur GitHub utilisé est le serveur officiel distant ; le paquet npm historique est archivé.
 - `init-project` n'exécute pas `code-review-graph install` : cette commande écrit hooks et MCP et se lance à la main, projet par projet.
-- Sous Windows, `CLAUDE.md` et `skills/` sont copiés (pas de lien symbolique) : relancer `-Install` après un `git pull`.
+- `bootstrap-host` n'écrase rien de personnel : `CLAUDE.md` importe le socle par une ligne `@chemin`, les skills s'ajoutent un par un, les retraits de plugins exigent `--purge`.
+- Les scripts `*.ps1` ne sont plus entretenus : le socle vise macOS et Linux.
+- Les outils en plus sont des CLI, pas des serveurs MCP : zéro token de contexte permanent.
+- `mise` vient de sa version officielle figée (empreinte SHA-256) : la formule Homebrew compilerait Rust et LLVM sur un préfixe non standard.
+- La CI crée un projet par archétype et lance ses contrôles : une analyse syntaxique ne suffit pas à prouver un gabarit.

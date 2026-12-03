@@ -3,6 +3,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -17,15 +20,57 @@ jobs:
         run: |
           pip install pyyaml
           python scripts/validate.py
+      - name: Outil exclu absent des fichiers suivis
+        run: |
+          if git grep -niE 'c[o]dex' -- .; then exit 1; fi
       - name: bash -n et shellcheck
         run: |
           for f in scripts/*.sh; do bash -n "$f"; done
           shellcheck -S warning scripts/*.sh
+      - name: Installateur et cockpit (faux HOME, bouchons)
+        run: |
+          pip install uv==0.9.2
+          bash scripts/test-bootstrap.sh
+          python scripts/test-cockpit.py
+      - name: actionlint sur les workflows
+        run: |
+          curl -sSfL -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+          ./actionlint -color .github/workflows/*.yml
       - name: gitleaks sur tout l'historique
         run: |
           curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks git --redact -v .
+
+  templates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Créer de vrais projets depuis les archétypes et les prouver
+        run: |
+          pip install uv==0.9.2
+          export PATH="$HOME/.local/bin:$PATH"
+          repo="$PWD"
+          cd "$(mktemp -d)"
+          "$repo/scripts/init-project.sh" demo-blank blank
+          "$repo/scripts/init-project.sh" demo-py python-app
+          (cd demo-py && uv run ruff check . && uv run pyright && uv run pytest -q)
+          "$repo/scripts/init-project.sh" demo-web web-fullstack
+          (cd demo-web && npm run typecheck && npm run lint && npm test && npm run build)
+          "$repo/scripts/init-project.sh" demo-data data-ml
+          (cd demo-data && uv run ruff check . && uv run pyright && uv run pytest -q)
+          for p in demo-blank demo-py demo-web demo-data; do
+            test -x "$p/.git/hooks/pre-commit"
+            grep -q gitleaks "$p/.pre-commit-config.yaml"
+          done
+          mkdir -p demo-py/src/data && touch demo-py/src/data/loader.py
+          if (cd demo-py && git check-ignore -q src/data/loader.py); then echo "src/data ignoré"; exit 1; fi
 
   windows:
     runs-on: windows-latest

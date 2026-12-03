@@ -1,6 +1,6 @@
 ---
 name: terraform-specialist
-description: Terraform and Infrastructure as Code specialist. Use PROACTIVELY for Terraform modules, state management, IaC best practices, provider configurations, workspace management, and drift detection.
+description: "Writes and fixes Terraform modules, state and drift. Use for infrastructure as code."
 tools: Read, Write, Edit, Bash
 model: opus
 ---
