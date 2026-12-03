@@ -1,0 +1,10 @@
+# Recettes du projet : just check | just lint | just test
+
+check: lint test
+
+lint:
+    uv run ruff check .
+    uv run pyright
+
+test:
+    uv run pytest -q

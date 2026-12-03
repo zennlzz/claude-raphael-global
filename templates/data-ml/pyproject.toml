@@ -9,13 +9,12 @@ dependencies = [
     "pyarrow>=18.0.0",
     "pydantic>=2.9.0",
     "pandera[polars]>=0.21.0",
-    "marimo>=0.9.20",
-    "markitdown[all]>=0.1.0",
-    "streamlit>=1.40.0",
-    "streamlit-echarts>=0.4.0",
-    "statsforecast>=1.7.8",
-    "mlforecast>=0.13.4",
 ]
+
+[project.optional-dependencies]
+viz = ["marimo>=0.9.20", "streamlit>=1.40.0", "streamlit-echarts>=0.4.0"]
+forecast = ["statsforecast>=1.7.8", "mlforecast>=0.13.4"]
+docs = ["markitdown[all]>=0.1.0"]
 
 [dependency-groups]
 dev = [

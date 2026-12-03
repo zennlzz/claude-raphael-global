@@ -24,4 +24,5 @@ log = os.path.expanduser("~/.claude/subagent-log.tsv")
 os.makedirs(os.path.dirname(log), exist_ok=True)
 with open(log, "a", encoding="utf-8") as f:
     f.write(f"{time.strftime('%F %T')}\t{ev}\t{d.get('session_id', '')}\t{name}\t{model}\n")
-print(json.dumps({"systemMessage": f"{'▶' if ev == 'start' else '■'} {name} → {model}"}, ensure_ascii=False))
+# Modèle lu dans le fichier de l'agent : une surcharge au lancement n'apparaît pas ici.
+print(json.dumps({"systemMessage": f"{'▶' if ev == 'start' else '■'} {name} → modèle déclaré : {model}"}, ensure_ascii=False))
