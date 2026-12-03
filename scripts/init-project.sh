@@ -1,55 +1,81 @@
 #!/usr/bin/env bash
+# Crée un projet à partir d'un archétype : init-project.sh <nom> [python-app|web-fullstack|data-ml|blank]
 set -euo pipefail
 
-if [ $# -lt 1 ]; then
-  echo "Usage: $0 <nom-projet> [data-excel|forecast|app-streamlit]" >&2
+usage() {
+  echo "Usage: $0 <nom-projet> [python-app|web-fullstack|data-ml|blank]" >&2
   exit 1
-fi
+}
 
+[ $# -ge 1 ] || usage
 NOM="$1"
-ESCOUADE="${2:-data-excel}"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GLOBAL_REPO="$(dirname "$SCRIPT_DIR")"
+ARCHETYPE="${2:-python-app}"
 
-case "$ESCOUADE" in
-  data-excel|forecast|app-streamlit) ;;
-  *)
-    echo "Escouade invalide : $ESCOUADE (attendu : data-excel, forecast, app-streamlit)" >&2
+case "$NOM" in
+  "" | *[!a-z0-9._-]* | [!a-z0-9]*)
+    echo "Nom invalide : minuscules, chiffres, '.', '_' et '-', en commençant par une lettre ou un chiffre." >&2
     exit 1
     ;;
 esac
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(dirname "$SCRIPT_DIR")"
+
+case "$ARCHETYPE" in
+  python-app) PRESET="project-base" ;;
+  web-fullstack) PRESET="project-web" ;;
+  data-ml) PRESET="project-data" ;;
+  blank) PRESET="project-base" ;;
+  *) usage ;;
+esac
+
+if [ -e "$NOM" ]; then
+  echo "Le dossier $NOM existe déjà : abandon pour ne rien écraser." >&2
+  exit 1
+fi
+
 mkdir -p "$NOM"
 cd "$NOM"
+PROJECT_DIR="$PWD"
 
-sed "s/projet-[a-z-]*/$NOM/g" "$GLOBAL_REPO/templates/$ESCOUADE/pyproject.toml" > pyproject.toml
+cp -R "$REPO/templates/common/." .
+cp -R "$REPO/templates/$ARCHETYPE/." .
+cp "$REPO/mcp/$PRESET.mcp.json" .mcp.json
 
-case "$ESCOUADE" in
-  data-excel)    MCP_PRESET="project-excel" ;;
-  app-streamlit) MCP_PRESET="project-web-ui" ;;
-  forecast)      MCP_PRESET="project-pro-code" ;;
-esac
-cp "$GLOBAL_REPO/mcp/$MCP_PRESET.mcp.json" .mcp.json
-cp "$GLOBAL_REPO/templates/common/.pre-commit-config.yaml" .pre-commit-config.yaml
-
-mkdir -p src tests data
-: > src/__init__.py
-printf "# %s\n" "$NOM" > README.md
-cat > .gitignore << 'EOF'
-data/
-.venv/
-__pycache__/
-*.xlsx
-!templates/*.xlsx
-.code-review-graph/
-EOF
+# Remplacement des jetons (sans sed : un nom ne peut pas injecter de motif)
+while IFS= read -r -d '' f; do
+  content="$(cat "$f")"
+  content="${content//__PROJECT_NAME__/$NOM}"
+  content="${content//__PROJECT_DIR__/$PROJECT_DIR}"
+  printf '%s\n' "$content" > "$f"
+done < <(grep -rl --null -e '__PROJECT_NAME__' -e '__PROJECT_DIR__' . || true)
 
 git init -q
-uv sync
-if uv run pre-commit --version >/dev/null 2>&1; then
-  uv run pre-commit install
-fi
-if command -v code-review-graph >/dev/null 2>&1; then
-  code-review-graph install
-fi
-echo "Projet '$NOM' prêt (escouade : $ESCOUADE)."
+
+case "$ARCHETYPE" in
+  python-app | data-ml)
+    command -v uv >/dev/null 2>&1 || { echo "uv absent : voir scripts/bootstrap-host.sh --doctor" >&2; exit 1; }
+    uv sync
+    if uv run pre-commit --version >/dev/null 2>&1; then
+      uv run pre-commit install
+    fi
+    ;;
+  web-fullstack)
+    if command -v pnpm >/dev/null 2>&1; then pnpm install; else npm install; fi
+    if command -v pre-commit >/dev/null 2>&1; then
+      pre-commit install
+    else
+      echo "pre-commit absent : le hook gitleaks n'est pas installé."
+    fi
+    ;;
+  blank)
+    if command -v pre-commit >/dev/null 2>&1; then
+      pre-commit install
+    else
+      echo "pre-commit absent : le hook gitleaks n'est pas installé."
+    fi
+    ;;
+esac
+
+echo "Projet '$NOM' prêt (archétype : $ARCHETYPE, preset MCP : $PRESET)."
+echo "Règles propres au projet : $NOM/.claude/CLAUDE.md et $NOM/.claude/skills/."

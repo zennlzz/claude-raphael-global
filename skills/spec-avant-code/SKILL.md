@@ -1,18 +1,27 @@
 ---
 name: spec-avant-code
-description: Cadrer et découper toute fonctionnalité, script ETL, évolution de classeur ou refonte non triviale avant d'écrire du code.
+description: Cadrer toute modification non triviale avant d'écrire du code (objectif, périmètre, interfaces, cas limites, plan découpé, critères de validation). À utiliser dès qu'une demande touche plusieurs fichiers, change une règle de calcul, une interface ou un format sensible. Pas pour un correctif d'une ligne.
 ---
 
 # Cadrage avant implémentation
 
-Déclencher ce workflow dès qu'une demande touche plus d'un fichier, modifie une règle de calcul métier ou implique un format de fichier sensible (Excel, XML, PDF).
+Le cadrage est proportionnel au risque. Choisir le niveau, pas plus.
 
-## Étapes obligatoires
-1. **Objectif & périmètre** : reformuler en 2 phrases maximum le résultat attendu et ce qui est explicitement hors périmètre.
-2. **Fichiers & interfaces** : lister les fichiers créés ou modifiés, les entrées attendues et les sorties produites.
-3. **Cas limites & risques** : identifier les pièges concrets (dates de clôture, valeurs nulles vs zéros, divisions par zéro, formules Excel, volumes mémoire).
-4. **Plan d'exécution** : découper en 3 à 6 étapes atomiques vérifiables en précisant quel subagent prend chaque lot.
-5. **Critères de validation** : préciser comment le résultat sera contrôlé (tests `pytest`, relecture cellule par cellule, contrôle de cohérence).
+| Niveau | Quand | Livrable |
+|---|---|---|
+| Court | 2 à 3 fichiers, comportement clair | 5 lignes : objectif, fichiers, test de preuve |
+| Standard | logique métier, interface publique, migration | la spec ci-dessous, moins de 25 lignes |
+| Large | nouveau module ou chantier de plusieurs jours | spec + découpage en lots + `task_plan.md` (skill `orchestration-agents`) |
 
-## Règle d'arrêt
-- Présenter cette spec de manière concise (< 25 lignes) et **attendre la validation explicite** avant de modifier les fichiers, sauf si l'utilisateur a déjà fourni un plan validé.
+## Contenu de la spec
+1. **Objectif et hors-périmètre** : 2 phrases au maximum.
+2. **Interfaces** : entrées, sorties, fichiers créés ou modifiés.
+3. **Cas limites et risques** : valeurs vides ou nulles, bornes, concurrence, volumes, compatibilité, données sensibles (niveau T0, T1 ou T2).
+4. **Plan** : 3 à 6 étapes atomiques et vérifiables, avec le lot confié à chaque subagent s'il y en a.
+5. **Preuves de validation** : commande exacte qui prouvera chaque étape (tests, linter, typage, scan de secrets, test navigateur).
+
+## Règles
+- Relire le code réel avant de promettre quoi que ce soit : une spec incohérente avec le code existant se corrige ici, pas pendant l'implémentation.
+- Si la demande contient une faille, une complexité inutile ou un choix plus simple, le dire et proposer l'alternative avant d'écrire du code.
+- Arrêt : présenter la spec puis attendre la validation explicite, sauf si un plan validé est déjà fourni.
+- Ne pas combiner ce skill avec `spec-kit` et `planning-with-files` sur le même dépôt : choisir un seul outil de planification par projet.

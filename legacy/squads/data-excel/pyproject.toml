@@ -1,8 +1,0 @@
-[project]
-name = "data-excel"
-version = "0.1.0"
-requires-python = ">=3.11"
-dependencies = [
-  "polars", "duckdb", "pydantic", "pandera[polars]", "xlwings", "marimo",
-  "fastexcel", "openpyxl",  # lecture/écriture xlsx pour polars
-]

@@ -1,27 +1,37 @@
-# Règles globales — Raphaël
+# Règles globales
 
-## 1. Orchestration multi-agents & cadrage
-- **Cadrage avant code** : pour toute tâche non triviale (> 1 fichier ou logique métier), appliquer `spec-avant-code` : rédiger un plan court (objectif, fichiers touchés, cas limites, validation) et attendre validation avant d'écrire du code.
-- **Délégation multi-agents** : appliquer `orchestration-agents` — découper les tâches indépendantes en subagents spécialisés (`wshobson/agents`), maintenir l'avancement dans `task_plan.md` / `findings.md` / `progress.md` (`planning-with-files`), et solliciter `codex` (`/codex:review` ou `/codex:adversarial-review`) en contre-audit sur les architectures sensibles ou bugs complexes.
-- **Documentation & graphe d'impact** : interroger `context7` avant d'utiliser une API récente (Polars, DuckDB, Streamlit, Nixtla, Pandera, xlwings), et utiliser `code-review-graph` pour cibler uniquement les fichiers impactés lors des revues.
-- **Outils actifs par projet** (via le `.mcp.json` du projet, jamais en global) :
-  - `serena` en priorité pour la navigation par symboles, les références et les renommages sûrs lorsqu'il est actif.
-  - `test-ui-playwright` pour toute modification d'interface HTML locale (`suivi_omni`) ou d'application Streamlit.
-  - `fastexcel` comme moteur de lecture Excel avec Polars (`pl.read_excel(..., engine="calamine")`) et `xlsxwriter` pour les classeurs de synthèse générés de zéro.
-- **Minimalisme** : ne pas introduire de dépendance ni d'abstraction non demandée. Modifier uniquement les lignes nécessaires.
+Principe : proportionnalité. Un petit correctif se fait vite et sans cérémonie ; un vrai chantier se cadre, se prouve et se trace. Les règles métier vivent dans le `.claude/CLAUDE.md` et `.claude/skills/` de chaque projet, jamais dans ce socle.
 
-## 2. Stack Python & conventions
-- **Gestionnaire unique** : utiliser exclusivement `uv` (`uv init`, `uv add`, `uv run`, `uvx`). Ne jamais utiliser `pip` ni `poetry`.
-- **Typage & contrats** : typer les signatures critiques, valider les données externes avec `pydantic` (config/objets) et `pandera` (DataFrames) dès l'ingestion.
-- **Volume & performance** : privilégier `polars` (lazy) et `duckdb` pour les exports lourds ; ne convertir en `pandas` (`.to_pandas()`) qu'à la frontière d'un composant qui l'exige (`xlwings`, `streamlit-aggrid`).
-- **Notebooks** : utiliser `marimo` (`.py` versionnable) plutôt que Jupyter.
+## 1. Méthode
+- Tâche non triviale (plusieurs fichiers, logique, format sensible) : skill `spec-avant-code`, puis attendre la validation du plan.
+- Sous-tâches indépendantes : skill `orchestration-agents`, périmètres de fichiers disjoints.
+- Bug ou comportement inattendu : skill `debug-systematique` avant de modifier le code.
+- Avant commit ou PR : skill `qualite-et-securite`. Interface web : skill `test-ui-playwright`.
+- Relais vers un autre assistant : skill `handoff-inter-ia`. Évolution de ce dépôt : skill `os-ingenierie`.
+- Documentation : interroger `context7` avant d'utiliser une API récente ou mal connue.
+- Minimalisme : aucune dépendance ni abstraction non demandée ; ne toucher que les lignes nécessaires.
+- Devoir de contradiction : si une spec (de moi ou d'un autre assistant) contient une faille, une complexité inutile ou une incohérence avec le code réel, le dire franchement et proposer mieux avant d'implémenter.
 
-## 3. Règles Excel & livrables métier
-- **Intégrité des classeurs** : appliquer `audit-excel-ooxml` — ne jamais écraser les styles, mises en forme conditionnelles ni formules existantes. Injecter uniquement les valeurs cibles et vérifier par relecture après écriture.
-- **Conversion documentaire** : utiliser `markitdown` pour extraire le contenu des PDF, DOCX ou XLSX de référence avant analyse.
-- **Métier Supply / Retail** : appliquer `etl-supply-gdm` (calendriers commerciaux 4-5-4, normalisation des codes magasins, arrêtés à J-1).
+## 2. Preuve avant « terminé »
+- Jamais « terminé » sur la seule parole d'un agent ou du code généré : preuve déterministe obligatoire (tests, linter, typage, scan de secrets, test navigateur pour une UI).
+- Si une vérification est impossible dans l'environnement courant, le dire et indiquer qui la prend en charge (Conteneur, CI ou Poste). Ne jamais la simuler.
+- Rapport final honnête : fait et vérifié, fait non vérifié, non fait.
 
-## 4. Sécurité & hygiène Git
-- **Confidentialité** : aucun appel réseau externe ni envoi de données métier sans validation explicite. Aucun secret ou token en dur (variables d'environnement uniquement).
-- **Validation avant commit** : `uv run ruff check`, `uv run pyright` et `uv run pytest` doivent passer ; vérifier que `gitleaks` passe sur tout dépôt Git (hook `pre-commit` installé par `init-project`).
-- **Commits propres** : messages courts en français à l'impératif (`feat:`, `fix:`, `refactor:`, `docs:`).
+## 3. Stacks
+- Python : `uv` exclusivement (`uv init`, `uv add`, `uv run`, `uvx`). Qualité : `ruff`, `pyright`, `pytest`. Données externes validées (`pydantic`).
+- JS/TS : gestionnaire déjà utilisé par le projet ; sur projet neuf `pnpm`. TypeScript strict.
+- Autre langage : respecter l'outillage du projet, ne rien imposer.
+
+## 4. Sécurité et données
+- Aucun secret en dur. `.env*` toujours ignoré. `gitleaks` sur tout dépôt Git.
+- Niveaux : T0 public ou générique, T1 interne technique, T2 sensible (secrets, données personnelles, fichiers pro bruts). T2 : local uniquement, jamais commité, jamais envoyé à un service web.
+- Aucun appel réseau sortant ni envoi de données sans accord explicite (sauf T0).
+- Extrait préparé pour un autre assistant web : minimal, anonymisé, données synthétiques.
+
+## 5. Multi-assistants
+- Chaque assistant est autonome seul. Claude Code : cadre, code, teste, audite. Gemini : amont, gros volumes, audit indépendant. ChatGPT gratuit (web, manuel) : contre-avis ponctuel sur extrait anonymisé.
+- Passage de relais : 5 blocs compacts (skill `handoff-inter-ia`).
+
+## 6. Git
+- Messages courts en français à l'impératif (`feat:`, `fix:`, `refactor:`, `docs:`).
+- Jamais de commit ni de push sans demande explicite. Ne jamais réécrire l'historique partagé.

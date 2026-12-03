@@ -1,11 +1,13 @@
 {
   "name": "raphael-global",
-  "owner": { "name": "Raphael" },
+  "owner": {
+    "name": "Raphael"
+  },
   "plugins": [
     {
       "name": "raphael-core",
       "source": "./plugins/raphael-core",
-      "description": "22 sous-agents répartis par modèle (opus/sonnet/haiku), skills perso, et hook qui affiche quel agent tourne sur quel modèle."
+      "description": "15 sous-agents répartis par modèle (opus, sonnet, haiku), 3 skills web et un hook qui affiche quel agent tourne sur quel modèle."
     }
   ]
 }

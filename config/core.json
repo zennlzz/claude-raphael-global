@@ -1,0 +1,63 @@
+{
+  "marketplaces": {
+    "raphael-global": "zennlzz/claude-raphael-global",
+    "anthropic-agent-skills": "anthropics/skills",
+    "claude-hud": "jarrodwatts/claude-hud",
+    "planning-with-files": "OthmanAdi/planning-with-files",
+    "claude-code-workflows": "wshobson/agents"
+  },
+  "enabledPlugins": [
+    "raphael-core@raphael-global",
+    "document-skills@anthropic-agent-skills",
+    "claude-hud@claude-hud",
+    "planning-with-files@planning-with-files",
+    "python-development@claude-code-workflows",
+    "comprehensive-review@claude-code-workflows"
+  ],
+  "removePlugins": [
+    "ecc@ecc",
+    "ponytail@ponytail",
+    "caveman@caveman",
+    "superpowers@superpowers-marketplace",
+    "context7@anthropic-plugin-directory",
+    "claude-code-setup@anthropic-plugin-directory",
+    "claude-md-management@anthropic-plugin-directory",
+    "securitymaxxing@anthropic-plugin-directory",
+    "playwright@anthropic-plugin-directory",
+    "commit-commands@anthropic-plugin-directory",
+    "developer-essentials@claude-code-workflows",
+    "security-scanning@claude-code-workflows",
+    "codex@openai-codex"
+  ],
+  "removePluginSuffixes": [
+    "@claude-code-skills"
+  ],
+  "removeMarketplaces": [
+    "ecc",
+    "claude-code-skills",
+    "ponytail",
+    "caveman",
+    "superpowers-marketplace",
+    "openai-codex"
+  ],
+  "uvTools": [
+    "markitdown[all]",
+    "claude-monitor",
+    "code-review-graph",
+    "harlequin",
+    "specify-cli --from git+https://github.com/github/spec-kit.git",
+    "--python 3.13 serena-agent"
+  ],
+  "npmGlobal": [
+    "ccusage",
+    "@google/gemini-cli"
+  ],
+  "brew": [
+    "tmux",
+    "gh",
+    "lazygit",
+    "yazi",
+    "gitleaks",
+    "claude-squad"
+  ]
+}
