@@ -20,6 +20,8 @@ jobs:
         run: |
           pip install pyyaml
           python scripts/validate.py
+      - name: Garde-fou Bash du plugin
+        run: python plugins/raphael-core/hooks/test_guard_bash.py
       - name: Outil exclu absent des fichiers suivis
         run: |
           if git grep -niE 'c[o]dex' -- .; then exit 1; fi

@@ -65,7 +65,7 @@ git:
 - `mcp/` : presets par projet. Seul `context7` est global.
 - `templates/` : 4 archétypes et la base commune.
 - `config/core.json` : source unique des plugins, marketplaces et outils, lue par `scripts/bootstrap-host.sh`.
-- `plugins/raphael-core/` : 15 sous-agents répartis par modèle, 3 skills web, hook `▶ agent → modèle`.
+- `plugins/raphael-core/` : 15 sous-agents répartis par modèle, 3 skills web, hook `▶ agent → modèle`, garde-fou `Bash` (`hooks/guard_bash.py`) : refuse `rm -rf` sur `/` ou `~` ; demande confirmation pour `git push` forcé, `git reset --hard` et tout accès à un `.env` autre que `.env.example`. Aucun contexte consommé. C'est un filet contre les accidents, pas une barrière : un script ou une variable le contourne, et l'outil `Read` n'est pas couvert.
 - `scripts/validate.py` : validations exécutées dans le conteneur et par la CI.
 
 ## Étendre pour un projet
