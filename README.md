@@ -12,7 +12,7 @@ Sur le poste hôte, dans l'ordre :
 |---|---|---|
 | macOS / Linux | `bash scripts/bootstrap-host.sh --doctor` | `bash scripts/bootstrap-host.sh --install` |
 
-L'installation sauvegarde `~/.claude/CLAUDE.md`, `~/.claude.json` et `~/.claude/settings.json` en `.bak` horodaté, installe les outils manquants, ajoute à ton `CLAUDE.md` une ligne qui importe celui du socle, ajoute les skills du dépôt à côté des tiens, fusionne `context7` dans `~/.claude.json`, puis relance le diagnostic. Elle ne retire rien : `--purge` désactive en plus les plugins listés dans `config/core.json` (à relire avant, la liste est large). Fermer Claude Code avant.
+L'installation sauvegarde `~/.claude/CLAUDE.md`, `~/.claude.json` et `~/.claude/settings.json` en `.bak` horodaté, installe les outils manquants, ajoute à ton `CLAUDE.md` une ligne qui importe celui du socle, ajoute les skills du dépôt à côté des tiens, fusionne `context7` dans `~/.claude.json`, puis relance le diagnostic. Elle ne retire rien : `--purge` désactive en plus les plugins listés dans `config/core.json` (à relire avant, la liste est large). Ta `statusLine` n'est jamais touchée, même avec `--purge` : seul `--replace-statusline` la remplace par `claude-hud`. Pour `context7`, l'entrée passe par `mise` s'il est présent, sinon par le `npx` d'un Node 22.12 ou plus : une application macOS ne lit pas le `PATH` du terminal. Fermer Claude Code avant.
 
 ## Créer un projet
 
@@ -31,7 +31,7 @@ Plugins du socle (`config/core.json`), installés ou mis à jour par `bootstrap-
 
 Versions figées dans `config/core.json` et `mcp/` : les mettre à jour volontairement. Les marketplaces, les formules Homebrew et le serveur GitHub distant ne sont pas figés.
 
-Avec `--install`, `claude-hud` pose sa `statusLine` seulement s'il n'y en a aucune, et `--with-monitor` ajoute les hooks d'Agent-Monitor (les autres hooks sont conservés).
+Avec `--install`, `claude-hud` pose sa `statusLine` seulement s'il n'y en a aucune (ou avec `--replace-statusline`), et `--with-monitor` ajoute les hooks d'Agent-Monitor (les autres hooks sont conservés).
 
 ## Outils en ligne de commande
 

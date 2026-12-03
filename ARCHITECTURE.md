@@ -144,7 +144,7 @@ Ajouter dans le projet, jamais ici : `.claude/CLAUDE.md` (règles de domaine, vo
 - Le serveur Excel est isolé dans le preset optionnel `project-excel` (`--excel`), restreint au dossier du projet (`--allow-dir`).
 - Le serveur GitHub utilisé est le serveur officiel distant ; le paquet npm historique est archivé.
 - `init-project` n'exécute pas `code-review-graph install` : cette commande écrit hooks et MCP et se lance à la main, projet par projet.
-- `bootstrap-host` n'écrase rien de personnel : `CLAUDE.md` importe le socle par une ligne `@chemin`, les skills s'ajoutent un par un, les retraits de plugins exigent `--purge`.
+- `bootstrap-host` n'écrase rien de personnel : `CLAUDE.md` importe le socle par une ligne `@chemin`, les skills s'ajoutent un par un, les retraits de plugins exigent `--purge`, et remplacer la `statusLine` exige `--replace-statusline`.
 - Les scripts `*.ps1` ne sont plus entretenus : le socle vise macOS et Linux.
 - Les outils en plus sont des CLI, pas des serveurs MCP : zéro token de contexte permanent.
 - `mise` vient de sa version officielle figée (empreinte SHA-256) : la formule Homebrew compilerait Rust et LLVM sur un préfixe non standard.

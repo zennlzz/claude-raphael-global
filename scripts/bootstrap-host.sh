@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 # Poste hôte (macOS ou Linux) : --doctor (défaut, lecture seule) ou --install. Options : --with-monitor,
-# --purge (retire les plugins listés dans config/core.json). Fermer Claude Code avant --install.
+# --purge (retire les plugins listés dans config/core.json), --replace-statusline (remplace ta barre par
+# claude-hud). Fermer Claude Code avant --install.
 set -euo pipefail
 
 MODE="doctor"
 WITH_MONITOR=0
 PURGE=0
+REPLACE_STATUSLINE=""
 for arg in "$@"; do
   case "$arg" in
     --doctor) MODE="doctor" ;;
     --install) MODE="install" ;;
     --with-monitor) WITH_MONITOR=1 ;;
     --purge) PURGE=1 ;;
+    --replace-statusline) REPLACE_STATUSLINE=1 ;;
     -h | --help)
-      sed -n '2,3p' "$0"
+      sed -n '2,4p' "$0"
       exit 0
       ;;
     *)
@@ -95,12 +98,21 @@ has_mise() { has mise || [ -x "$HOME/.local/bin/mise" ]; }
 # mise : binaire officiel figé et vérifié. La formule Homebrew compile Rust et LLVM sur un préfixe non standard.
 install_mise() {
   if has_mise; then return 0; fi
-  local os arch version sha tmp
-  case "$(uname -s)" in Darwin) os=macos ;; *) os=linux ;; esac
-  case "$(uname -m)" in arm64 | aarch64) arch=arm64 ;; *) arch=x64 ;; esac
-  read -r version sha < <(python3 -c 'import json,sys; m=json.load(open(sys.argv[1], encoding="utf-8"))["mise"]; print(m["version"], m["sha256"][sys.argv[2]])' "$CONFIG" "$os-$arch")
+  local target version sha tmp
+  # shortcut: binaires glibc seulement, ajouter les variantes -musl si un poste Alpine apparaît.
+  case "$(uname -s)/$(uname -m)" in
+    Darwin/arm64) target=macos-arm64 ;;
+    Darwin/x86_64) target=macos-x64 ;;
+    Linux/x86_64) target=linux-x64 ;;
+    Linux/aarch64) target=linux-arm64 ;;
+    *)
+      fail "mise : système non pris en charge ($(uname -s)/$(uname -m)), rien n'est téléchargé"
+      return 0
+      ;;
+  esac
+  read -r version sha < <(python3 -c 'import json,sys; m=json.load(open(sys.argv[1], encoding="utf-8"))["mise"]; print(m["version"], m["sha256"][sys.argv[2]])' "$CONFIG" "$target")
   tmp="$(mktemp)"
-  if curl -fsSL -o "$tmp" "https://github.com/jdx/mise/releases/download/v$version/mise-v$version-$os-$arch" &&
+  if curl -fsSL -o "$tmp" "https://github.com/jdx/mise/releases/download/v$version/mise-v$version-$target" &&
     python3 -c 'import hashlib,sys; sys.exit(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest() != sys.argv[2])' "$tmp" "$sha"; then
     mkdir -p "$HOME/.local/bin"
     chmod 755 "$tmp"
@@ -225,16 +237,28 @@ install_monitor() {
   fi
 }
 
+# Node 22.12 ou plus : exigé par context7 (20.18), le gabarit web et repomix.
+node_recent() {
+  python3 -c 'import sys; sys.exit(tuple(int(x) for x in sys.argv[1].lstrip("v").split(".")[:2]) < (22, 12))' "$1" 2>/dev/null
+}
+
 sync_config() {
+  # Les applications macOS n'héritent pas du PATH du shell : « npx » seul peut tomber sur un vieux Node.
+  local mise_bin node_dir=""
+  mise_bin="$(command -v mise || true)"
+  if [ -z "$mise_bin" ] && [ -x "$HOME/.local/bin/mise" ]; then mise_bin="$HOME/.local/bin/mise"; fi
+  if [ -z "$mise_bin" ] && has npx && has node && node_recent "$(node -v 2>/dev/null || true)"; then
+    node_dir="$(dirname "$(command -v node)")"
+  fi
   mkdir -p "$CLAUDE_DIR"
   backup "$CLAUDE_JSON"
   backup "$CLAUDE_DIR/settings.json"
   add_import || fail "import dans CLAUDE.md"
   link_skills || fail "liens des skills"
-  python3 - "$CONFIG" "$CLAUDE_DIR/settings.json" "$CLAUDE_JSON" "$REPO/mcp/global.mcp.json" "$PURGE" "$REPO" <<'PY' || fail "écriture de settings.json ou .claude.json"
+  python3 - "$CONFIG" "$CLAUDE_DIR/settings.json" "$CLAUDE_JSON" "$REPO/mcp/global.mcp.json" "$PURGE" "$REPO" "$mise_bin" "$node_dir" <<'PY' || fail "écriture de settings.json ou .claude.json"
 import json, os, sys, tempfile
 
-cfg_p, settings_p, cjson_p, mcp_p, purge, repo_dir = sys.argv[1:7]
+cfg_p, settings_p, cjson_p, mcp_p, purge, repo_dir, mise_bin, node_dir = sys.argv[1:9]
 
 
 def load(p):
@@ -277,27 +301,41 @@ if purge == "1":
             ep.pop(k)
     for m in cfg["removeMarketplaces"]:
         mk.pop(m, None)
-    if "statusline.sh" in s.get("statusLine", {}).get("command", ""):
-        s.pop("statusLine")
 save(settings_p, s)
 
 j = load(cjson_p)
 servers = j.setdefault("mcpServers", {})
+
+
+def resilient(srv):
+    if srv.get("command") != "npx":
+        return srv
+    if mise_bin:
+        return {**srv, "command": mise_bin, "args": ["exec", "node@22", "--", "npx", *srv["args"]]}
+    if node_dir:
+        env = {**srv.get("env", {}), "PATH": node_dir + ":/usr/bin:/bin"}
+        return {**srv, "command": os.path.join(node_dir, "npx"), "args": srv["args"], "env": env}
+    return srv
+
+
 for name, srv in load(mcp_p)["mcpServers"].items():
-    servers.setdefault(name, srv)
+    cur = servers.get(name)
+    # Absente, ou entrée telle que le socle l'écrivait avant : tout réglage personnel reste intact.
+    if cur is None or (cur.get("command"), cur.get("args"), cur.get("env") or {}) == (srv["command"], srv["args"], {}):
+        servers[name] = resilient(srv)
 save(cjson_p, j)
 PY
 }
 
 # statusLine de claude-hud et hooks d'Agent-Monitor, par les installateurs officiels des deux outils.
-# claude-hud refuse de remplacer une statusLine existante : on ne force jamais.
+# claude-hud refuse de remplacer une statusLine existante : seul --replace-statusline l'y autorise.
 setup_observability() {
   local hud
   hud="$(find "$CLAUDE_DIR/plugins/cache/claude-hud" -maxdepth 3 -name hud.mjs 2>/dev/null | sort -V | tail -1 || true)"
   if [ -z "$hud" ]; then
     echo "claude-hud pas téléchargé : voir l'étape plugins ci-dessus puis relancer --install."
-  elif ! CLAUDE_CONFIG_DIR="$CLAUDE_DIR" node "$hud" install; then
-    echo "statusLine laissée en l'état (statusLine existante ou Node trop ancien, claude-hud demande 22.18+)."
+  elif ! CLAUDE_CONFIG_DIR="$CLAUDE_DIR" node "$hud" install ${REPLACE_STATUSLINE:+--replace}; then
+    echo "statusLine laissée en l'état (personnelle : --replace-statusline ; ou Node < 22.18, exigé par claude-hud)."
   fi
   if [ "$WITH_MONITOR" -eq 1 ]; then
     local dir="${AGENT_MONITOR_DIR:-$HOME/tools/Claude-Code-Agent-Monitor}"
@@ -316,7 +354,7 @@ check_node() {
   v="$(node -v 2>/dev/null || true)"
   v="${v#v}"
   if has_mise; then hint="mise disponible : mise use -g node@22"; fi
-  if python3 -c 'import sys; sys.exit(tuple(int(x) for x in sys.argv[1].split(".")[:2]) < (22, 12))' "$v" 2>/dev/null; then
+  if node_recent "$v"; then
     ok "node $v (>= 22.12)"
   else
     ko "node $v < 22.12" "$hint"
@@ -373,7 +411,17 @@ PY
   else
     while IFS= read -r line; do ko "$line" "--install"; done <<<"$missing"
   fi
-  if grep -q 'claude-hud' "$CLAUDE_DIR/settings.json" 2>/dev/null && grep -q '"statusLine"' "$CLAUDE_DIR/settings.json"; then ok "claude-hud configuré"; else opt "statusLine claude-hud"; fi
+  local bar
+  bar="$(python3 -c 'import json,sys
+try:
+    print((json.load(open(sys.argv[1], encoding="utf-8")).get("statusLine") or {}).get("command", ""))
+except (OSError, ValueError, AttributeError):
+    pass' "$CLAUDE_DIR/settings.json")"
+  case "$bar" in
+    *claude-hud*) ok "claude-hud actif" ;;
+    "") opt "statusLine claude-hud" ;;
+    *) ok "statusLine personnalisée conservée" ;;
+  esac
   if grep -q 'hook-handler.js' "$CLAUDE_DIR/settings.json" 2>/dev/null; then ok "hooks Agent-Monitor"; else opt "hooks Agent-Monitor (--install --with-monitor)"; fi
   echo "== Plugins"
   if has claude; then

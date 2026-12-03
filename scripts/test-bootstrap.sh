@@ -125,6 +125,65 @@ for t in just delta ast-grep actionlint repomix; do
   check "doctor contrôle $t" "grep -qw -- '$t' \"\$T/out.log\""
 done
 
+# Barre personnelle, mise sur système inconnu, lancement de context7.
+# curl note l'URL puis échoue ; node et npx sont factices ; hud.mjs est un leurre.
+printf '#!/bin/sh\nfor a; do case "$a" in https*) echo "$a" >>"%s/curl.log" ;; esac; done\nexit 1\n' "$T" >"$T/stub/curl"
+node_stub() { printf '#!/bin/sh\nif [ "$1" = -v ]; then echo %s; else echo "$*" >>"%s/node.log"; fi\n' "$1" "$T" >"$T/stub/node"; }
+node_stub v22.18.0
+printf '#!/bin/sh\nexit 0\n' >"$T/stub/npx"
+chmod +x "$T"/stub/*
+mkdir -p "$D/plugins/cache/claude-hud/claude-hud/0" "$H/.local/bin"
+: >"$D/plugins/cache/claude-hud/claude-hud/0/hud.mjs"
+bar() { printf '{"enabledPlugins":{"claude-hud@claude-hud":true},"statusLine":{"type":"command","command":"%s"}}' "$1" >"$D/settings.json"; }
+c7() { python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["mcpServers"]["context7"]))' "$H/.claude.json"; }
+
+bar 'bash /x/statusline.sh'
+: >"$T/node.log"
+isolated --install --purge
+check '--purge conserve la barre personnelle' 'grep -q "bash /x/statusline.sh" "$D/settings.json"'
+check 'sans --replace-statusline, pas de --replace' 'grep -q "hud.mjs install" "$T/node.log" && ! grep -q -- "--replace" "$T/node.log"'
+check 'doctor : barre personnelle signalée comme telle' 'grep -q "OK    statusLine personnalisée conservée" "$T/out.log" && ! grep -q "claude-hud actif" "$T/out.log"'
+: >"$T/node.log"
+isolated --install --replace-statusline
+check '--replace-statusline transmet --replace' 'grep -q "hud.mjs install --replace" "$T/node.log"'
+bar "node /x/plugins/claude-hud/statusline.mjs"
+isolated --doctor
+check 'doctor : claude-hud actif reconnu' 'grep -q "OK    claude-hud actif" "$T/out.log"'
+echo '{"enabledPlugins":{"claude-hud@claude-hud":true}}' >"$D/settings.json"
+isolated --doctor
+check 'doctor : plugin activé sans barre, pas de faux OK' '! grep -qE "claude-hud actif|personnalisée" "$T/out.log"'
+
+uname_stub() { printf '#!/bin/sh\nif [ "$1" = -m ]; then echo %s; else echo %s; fi\n' "$2" "$1" >"$T/stub/uname"; chmod +x "$T/stub/uname"; }
+for p in Linux/armv7l Linux/arm64 FreeBSD/amd64; do
+  rm -f "$H/.local/bin/mise" "$T/curl.log"
+  uname_stub "${p%/*}" "${p#*/}"
+  isolated --install
+  check "mise : $p refusé sans téléchargement" "grep -q 'non pris en charge ($p)' \"\$T/out.log\" && [ ! -e \"\$T/curl.log\" ]"
+done
+for p in Darwin/arm64:macos-arm64 Darwin/x86_64:macos-x64 Linux/x86_64:linux-x64 Linux/aarch64:linux-arm64; do
+  rm -f "$T/curl.log"
+  s="${p%%/*}" m="${p#*/}"
+  uname_stub "$s" "${m%:*}"
+  isolated --install
+  check "mise : ${p%:*} demande ${p#*:}" "grep -q -- '-${p#*:}\$' \"\$T/curl.log\""
+done
+rm "$T/stub/uname"
+
+echo '{}' >"$H/.claude.json"
+isolated --install
+check 'context7 sans mise : npx absolu avec son PATH' 'c7 | grep -qF "\"command\": \"$T/stub/npx\"" && c7 | grep -qF "\"PATH\": \"$T/stub:"'
+node_stub v18.16.1
+echo '{}' >"$H/.claude.json"
+isolated --install
+check 'context7 avec vieux Node : entrée portable' 'c7 | grep -qF "\"command\": \"npx\""'
+printf '#!/bin/sh\nexit 0\n' >"$H/.local/bin/mise"
+chmod +x "$H/.local/bin/mise"
+isolated --install
+check 'context7 : entrée nue existante relancée par mise' 'c7 | grep -qF "\"command\": \"$H/.local/bin/mise\"" && c7 | grep -qF "\"node@22\""'
+echo '{"mcpServers":{"context7":{"command":"perso","args":[]}}}' >"$H/.claude.json"
+isolated --install
+check 'context7 personnel intact' 'c7 | grep -qF "\"command\": \"perso\""'
+
 if [ "$FAILED" -ne 0 ]; then
   tail -30 "$T/out.log"
   exit 1
