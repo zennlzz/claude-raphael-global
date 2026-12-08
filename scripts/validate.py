@@ -12,7 +12,7 @@ TEXT_EXT = {".md", ".json", ".toml", ".yaml", ".yml", ".sh", ".ps1", ".py", ".js
 ARCHETYPES = ["python-app", "web-fullstack", "data-ml", "blank"]
 PRESETS = ["global", "project-base", "project-web", "project-data"]
 SKILLS = ["spec-avant-code", "orchestration-agents", "handoff-inter-ia", "debug-systematique",
-          "test-ui-playwright", "qualite-et-securite", "os-ingenierie"]
+          "test-ui-playwright", "qualite-et-securite", "os-ingenierie", "prompt-master"]
 
 # Politique d'exclusion : ce fichier et config/core.json (liste de purge des anciennes installations) sont seuls autorisés à les citer.
 EXCLUDED_TOOL = re.compile("co" + "dex", re.I)

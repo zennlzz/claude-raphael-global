@@ -24,7 +24,7 @@ Ce dépôt est un socle d'ingénierie universel pour Claude Code. Il ne connaît
 | Couche | Contenu | Pourquoi |
 |---|---|---|
 | 1 | `CLAUDE.md`, MCP `context7`, plugins du noyau (`config/core.json`) | Contexte minimal : divulgation progressive |
-| 2 | `skills/` : `spec-avant-code`, `orchestration-agents`, `handoff-inter-ia`, `debug-systematique`, `test-ui-playwright`, `qualite-et-securite`, `os-ingenierie` | Savoir-faire chargé seulement quand il sert |
+| 2 | `skills/` : `spec-avant-code`, `orchestration-agents`, `handoff-inter-ia`, `debug-systematique`, `test-ui-playwright`, `qualite-et-securite`, `os-ingenierie`, `prompt-master` | Savoir-faire chargé seulement quand il sert |
 | 3 | `templates/`, `mcp/` | Un projet démarre avec le bon outillage et les seuls MCP utiles |
 | 4 | `scripts/cockpit.*` | Voir en direct qui tourne, avec quel modèle, à quel coût |
 | 5 | `scripts/validate.py`, `.github/workflows/ci.yml`, `scripts/bootstrap-host.*` | Chaque preuve est prise en charge par le bon environnement |
