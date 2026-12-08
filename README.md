@@ -34,7 +34,7 @@ L'installation sauvegarde `~/.claude/CLAUDE.md`, `~/.claude.json` et `~/.claude/
 ## Contenu
 
 - `CLAUDE.md` : règles globales, moins de 90 lignes.
-- `skills/` : 7 skills (`spec-avant-code`, `orchestration-agents`, `handoff-inter-ia`, `debug-systematique`, `test-ui-playwright`, `qualite-et-securite`, `os-ingenierie`).
+- `skills/` : 8 skills (`spec-avant-code`, `orchestration-agents`, `handoff-inter-ia`, `debug-systematique`, `test-ui-playwright`, `qualite-et-securite`, `os-ingenierie`, `prompt-master`).
 - `mcp/` : presets par projet. Seul `context7` est global.
 - `templates/` : 4 archétypes et la base commune.
 - `config/core.json` : source unique des plugins, marketplaces et outils, lue par les deux scripts `bootstrap-host`.
