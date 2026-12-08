@@ -10,13 +10,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", "node_modules", ".venv"}
 TEXT_EXT = {".md", ".json", ".toml", ".yaml", ".yml", ".sh", ".ps1", ".py", ".js", ".ts", ".html", ".txt", ""}
 ARCHETYPES = ["python-app", "web-fullstack", "data-ml", "blank"]
-PRESETS = ["global", "project-base", "project-web", "project-data"]
+PRESETS = ["global", "project-base", "project-web", "project-data", "project-excel"]
 SKILLS = ["spec-avant-code", "orchestration-agents", "handoff-inter-ia", "debug-systematique",
           "test-ui-playwright", "qualite-et-securite", "os-ingenierie", "prompt-master"]
 
-# Politique d'exclusion : ce fichier et config/core.json (liste de purge des anciennes installations) sont seuls autorisés à les citer.
-EXCLUDED_TOOL = re.compile("co" + "dex", re.I)
-POLICY_ALLOW = {"scripts/validate.py", "config/core.json"}
+# Politique d'exclusion : aucun fichier ne cite l'outil exclu (expression construite pour ne pas se détecter).
+EXCLUDED_TOOL = re.compile("c[o]dex", re.I)
 BUSINESS = re.compile(
     r"\bgdm\b|suivi_omni|storereport|magasin|r[ée]assort|bi digital|4-5-4|etl-supply|audit-excel-ooxml|excel-previsions",
     re.I,
@@ -60,6 +59,17 @@ def check_syntax() -> None:
             err(f"BOM UTF-8 interdit : {rel(p)}")
 
 
+def check_encoding() -> None:
+    for p in files():
+        if p.suffix not in (".json", ".yaml", ".yml", ".toml", ".md", ".sh", ".ps1"):
+            continue
+        raw = p.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf") and p.suffix != ".json":  # JSON : déjà signalé
+            err(f"BOM UTF-8 interdit : {rel(p)}")
+        if b"\r\n" in raw:
+            err(f"fins de ligne CRLF : {rel(p)}")
+
+
 def check_frontmatter() -> None:
     for name in SKILLS:
         f = ROOT / "skills" / name / "SKILL.md"
@@ -85,7 +95,7 @@ def check_policies() -> None:
             text = p.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        if r not in POLICY_ALLOW and EXCLUDED_TOOL.search(text):
+        if EXCLUDED_TOOL.search(text):
             err(f"outil exclu cité : {r}")
         if r not in BUSINESS_ALLOW and BUSINESS.search(text):
             err(f"couplage métier : {r} ({BUSINESS.search(text).group(0)})")
@@ -117,6 +127,44 @@ def check_structure() -> None:
             err(f"plugin sans marketplace déclaré dans config/core.json : {pl}")
 
 
+def check_pins() -> None:
+    for p in files():
+        r = rel(p)
+        if (r.startswith("mcp/") or (r.startswith("scripts/") and p.suffix == ".sh")) and "@latest" in p.read_text(encoding="utf-8"):
+            err(f"version non figée (@latest) : {r}")
+    cfg = json.loads((ROOT / "config" / "core.json").read_text(encoding="utf-8"))
+    pins = {x.split("@")[0] if not x.startswith("@") else x.rsplit("@", 1)[0]: x.rsplit("@", 1)[1] for x in cfg["npmGlobal"]}
+    if f"ccusage@{pins['ccusage']}" not in (ROOT / "scripts" / "cockpit.sh").read_text(encoding="utf-8"):
+        err("scripts/cockpit.sh : version de ccusage différente de config/core.json")
+    precommit = next(x.split("==")[1] for x in cfg["uvTools"] if x.startswith("pre-commit=="))
+    if f"pre-commit=={precommit}" not in (ROOT / "scripts" / "init-project.sh").read_text(encoding="utf-8"):
+        err("scripts/init-project.sh : version de pre-commit différente de config/core.json")
+
+
+def check_tooling() -> None:
+    cfg = json.loads((ROOT / "config" / "core.json").read_text(encoding="utf-8"))
+    for tool in ("just", "git-delta", "ast-grep", "actionlint"):
+        if tool not in cfg["brew"]:
+            err(f"config/core.json : outil absent de brew : {tool}")
+    if not any(re.fullmatch(r"repomix@\d+\.\d+\.\d+", x) for x in cfg["npmGlobal"]):
+        err("config/core.json : repomix absent ou version non exacte")
+    mise = cfg.get("mise", {})
+    sums = mise.get("sha256", {})
+    if not re.fullmatch(r"\d+\.\d+\.\d+", mise.get("version", "")) or set(sums) != {
+        "macos-arm64", "macos-x64", "linux-arm64", "linux-x64"
+    } or not all(re.fullmatch(r"[0-9a-f]{64}", h) for h in sums.values()):
+        err("config/core.json : mise sans version exacte ou sans les 4 empreintes SHA-256")
+    toml = ROOT / "templates" / "web-fullstack" / "mise.toml"
+    if not toml.exists() or tomllib.loads(toml.read_text(encoding="utf-8")).get("tools", {}).get("node") != "22":
+        err('templates/web-fullstack/mise.toml : node = "22" attendu')
+    for a in ("python-app", "data-ml", "web-fullstack"):
+        just = ROOT / "templates" / a / "justfile"
+        text = just.read_text(encoding="utf-8") if just.exists() else ""
+        for recipe in ("check", "lint", "test"):
+            if not re.search(rf"^{recipe}:", text, re.M):
+                err(f"templates/{a}/justfile : recette absente : {recipe}")
+
+
 def check_paths() -> None:
     pat = re.compile(r"(?<![\w/.-])(mcp|templates|skills|scripts|config)/([A-Za-z0-9_.][A-Za-z0-9_./-]*)")
     for p in files():
@@ -136,9 +184,12 @@ def check_paths() -> None:
 
 def main() -> int:
     check_syntax()
+    check_encoding()
     check_frontmatter()
     check_policies()
     check_structure()
+    check_pins()
+    check_tooling()
     check_paths()
     for e in errors:
         print("ECHEC", e)

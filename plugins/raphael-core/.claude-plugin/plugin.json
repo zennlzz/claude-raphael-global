@@ -1,5 +1,5 @@
 {
   "name": "raphael-core",
-  "version": "1.0.0",
-  "description": "Sous-agents par modèle, skills perso et affichage agent/modèle."
+  "version": "2.1.0",
+  "description": "Sous-agents par modèle, skills perso, affichage agent/modèle et garde-fou sur les commandes Bash destructrices."
 }
