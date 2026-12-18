@@ -9,6 +9,7 @@ Principe : proportionnalité. Un petit correctif se fait vite et sans cérémoni
 - Avant commit ou PR : skill `qualite-et-securite`. Interface web : skill `test-ui-playwright`.
 - Relais vers un autre assistant : skill `handoff-inter-ia`. Évolution de ce dépôt : skill `os-ingenierie`.
 - Documentation : interroger `context7` avant d'utiliser une API récente ou mal connue.
+- Instructions de projet : `AGENTS.md`, jamais `CLAUDE.md`. Lire systématiquement les `AGENTS.md` du dépôt (racine et sous-dossiers touchés) comme un `CLAUDE.md`.
 - Minimalisme : aucune dépendance ni abstraction non demandée ; ne toucher que les lignes nécessaires.
 - Devoir de contradiction : si une spec (de moi ou d'un autre assistant) contient une faille, une complexité inutile ou une incohérence avec le code réel, le dire franchement et proposer mieux avant d'implémenter.
 
