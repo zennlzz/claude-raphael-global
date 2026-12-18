@@ -1,5 +1,6 @@
-import app
+from app import slugify
 
 
-def test_import() -> None:
-    assert app.__doc__
+def test_slugify() -> None:
+    assert slugify("  Mon   Premier Projet ") == "mon-premier-projet"
+    assert slugify("") == ""

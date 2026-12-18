@@ -16,7 +16,11 @@ Rien n'est « terminé » sans preuve exécutée. Lancer les commandes réelles,
 | Secrets | `gitleaks dir .` puis `gitleaks git .` | idem |
 | Impact | `code-review-graph` : lister appelants et tests touchés | idem |
 
-Autre langage : utiliser les contrôles déclarés par le projet (Makefile, CI).
+Autre langage : utiliser les contrôles déclarés par le projet (justfile, Makefile, CI).
+
+En complément :
+- Workflows modifiés : `actionlint` sur `.github/workflows/*.yml`.
+- `semgrep` (optionnel, à la demande, non installé par le socle) : analyse statique en plus de `gitleaks`, qui ne cherche que les secrets.
 
 ## Relecture du diff
 1. `git diff` complet, fichier par fichier : tout changement est intentionnel et expliqué.

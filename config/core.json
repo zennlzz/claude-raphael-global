@@ -6,13 +6,17 @@
     "planning-with-files": "OthmanAdi/planning-with-files",
     "claude-code-workflows": "wshobson/agents"
   },
+  "localMarketplaces": {
+    "raphael-global": "."
+  },
   "enabledPlugins": [
     "raphael-core@raphael-global",
     "document-skills@anthropic-agent-skills",
     "claude-hud@claude-hud",
     "planning-with-files@planning-with-files",
-    "python-development@claude-code-workflows",
-    "comprehensive-review@claude-code-workflows"
+    "comprehensive-review@claude-code-workflows",
+    "security-scanning@claude-code-workflows",
+    "debugging-toolkit@claude-code-workflows"
   ],
   "removePlugins": [
     "ecc@ecc",
@@ -26,8 +30,7 @@
     "playwright@anthropic-plugin-directory",
     "commit-commands@anthropic-plugin-directory",
     "developer-essentials@claude-code-workflows",
-    "security-scanning@claude-code-workflows",
-    "codex@openai-codex"
+    "python-development@claude-code-workflows"
   ],
   "removePluginSuffixes": [
     "@claude-code-skills"
@@ -37,27 +40,48 @@
     "claude-code-skills",
     "ponytail",
     "caveman",
-    "superpowers-marketplace",
-    "openai-codex"
+    "superpowers-marketplace"
   ],
   "uvTools": [
-    "markitdown[all]",
-    "claude-monitor",
-    "code-review-graph",
-    "harlequin",
-    "specify-cli --from git+https://github.com/github/spec-kit.git",
-    "--python 3.13 serena-agent"
+    "markitdown[all]==0.1.10",
+    "claude-monitor==4.0.0",
+    "code-review-graph==2.4.0",
+    "harlequin==2.18.0",
+    "specify-cli --from git+https://github.com/github/spec-kit.git@2a559c5e4517902884f021ca1b0d2cbfd6226c09",
+    "--python 3.13 serena-agent==2.1.0",
+    "pre-commit==4.7.0"
   ],
   "npmGlobal": [
-    "ccusage",
-    "@google/gemini-cli"
+    "ccusage@20.1.2",
+    "@google/gemini-cli@0.72.0",
+    "repomix@1.19.0"
   ],
+  "agentMonitor": {
+    "repo": "https://github.com/hoangsonww/Claude-Code-Agent-Monitor.git",
+    "commit": "fa7d302d72ba6b8f20a67108312893eb9b7807e1"
+  },
   "brew": [
     "tmux",
     "gh",
     "lazygit",
     "yazi",
     "gitleaks",
-    "claude-squad"
-  ]
+    "claude-squad",
+    "just",
+    "git-delta",
+    "ast-grep",
+    "actionlint"
+  ],
+  "cask": [
+    "claude-devtools"
+  ],
+  "mise": {
+    "version": "2026.12.2",
+    "sha256": {
+      "linux-arm64": "66c361edebb8c9d348db2772b6d585fbe1d8aaf28bf35786773a5fbe012420f7",
+      "linux-x64": "dac16fb5eb713f043378f016d1c0b62119e19023e6a469e56504f0f10cb1bab5",
+      "macos-arm64": "9acf9d2f2ffcaef48f49be45367e0651a40e87ace707694e2e0f3ac1ad3199e1",
+      "macos-x64": "0602242f9c7a694747be3ae72fd047acdca0a79881f3c3c1155f703e2c1056b0"
+    }
+  }
 }

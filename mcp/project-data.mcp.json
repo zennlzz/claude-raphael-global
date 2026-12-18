@@ -11,10 +11,6 @@
     "serena": {
       "command": "serena",
       "args": ["start-mcp-server", "--context", "claude-code", "--project-from-cwd"]
-    },
-    "excel": {
-      "command": "uvx",
-      "args": ["excel-mcp-server", "stdio", "--allow-dir", "__PROJECT_DIR__"]
     }
   }
 }
