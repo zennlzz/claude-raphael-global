@@ -43,7 +43,7 @@ L'installation sauvegarde `~/.claude/CLAUDE.md`, `~/.claude.json` et `~/.claude/
 
 ## Étendre pour un projet
 
-Ajouter dans le projet `.claude/CLAUDE.md` (règles métier) et `.claude/skills/` (savoir-faire spécifique). Ne rien ajouter de métier dans ce dépôt.
+Ajouter dans le projet `AGENTS.md` (règles métier) et `.claude/skills/` (savoir-faire spécifique). Ne rien ajouter de métier dans ce dépôt.
 
 ## Limites connues
 
