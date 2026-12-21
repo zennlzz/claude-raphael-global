@@ -1,0 +1,10 @@
+# Recettes du projet : just check | just lint | just test
+
+check: lint test
+
+lint:
+    npm run typecheck
+    npm run lint
+
+test:
+    npm test

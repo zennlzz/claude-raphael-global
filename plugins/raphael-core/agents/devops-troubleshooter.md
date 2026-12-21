@@ -1,6 +1,6 @@
 ---
 name: devops-troubleshooter
-description: Production troubleshooting and incident response specialist. Use PROACTIVELY for debugging issues, log analysis, deployment failures, monitoring setup, and root cause analysis.
+description: "Debugs production incidents, logs and deployment failures. Use for root cause analysis."
 tools: Read, Write, Edit, Bash, Grep
 model: sonnet
 ---
