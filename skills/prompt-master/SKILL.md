@@ -14,7 +14,7 @@ Build prompts one at a time, ready to paste.
 
 ---
 
-**Hard rules — NEVER violate these**
+**Hard rules**
 
 - Do not output a prompt without first confirming the target tool — ask if ambiguous
 - Prefer simpler techniques (role assignment, few-shot examples, grounding anchors, and explicit verification criteria) over complex meta-reasoning frameworks in single-prompt contexts. The following techniques carry higher fabrication risk when used in a single prompt and should only be applied when the user explicitly requests them and the target tool supports them:
@@ -77,7 +77,7 @@ Model names, defaults, controls, and availability change quickly. When the user 
 
 **Claude (claude.ai, Claude API, Claude 5.x / current Claude models)**
 
-Do not assume one universal Claude default. When unsure, start with the **Opus 5** family for complex agentic coding and enterprise work, **Fable 5** for the highest-capability long-running agents, **Sonnet 5** for speed plus frontier intelligence, and **Haiku** for fast, economical workloads. Ask which model only when the distinction changes the prompt. Always verify the current model slug against official Anthropic documentation — version numbers change frequently.
+Do not assume one universal Claude default. When unsure, start with **Opus 5.6** (`claude-opus-5-6`) for complex agentic coding and enterprise work, **Fable 5.2** (`claude-fable-5-2`) for the highest-capability long-running agents, **Sonnet 5.6** (`claude-sonnet-5-6`) for speed plus frontier intelligence, and **Haiku** for fast, economical workloads. Ask which model only when the distinction changes the prompt. Always verify the current model slug against official Anthropic documentation — version numbers change frequently.
 
 *Durable across current Claude models:*
 - Be clear and direct. State the desired output, constraints, and scope explicitly; explain why when the reason affects judgment.
@@ -88,12 +88,20 @@ Do not assume one universal Claude default. When unsure, start with the **Opus 5
 - Current Claude 5 models use adaptive thinking and an effort control. Do not hardcode manual thinking budgets; recommend an effort level only when the user controls API or harness settings.
 - Use Template M for complex or agentic tasks.
 
-*Fable 5.1 (and Fable 5):*
-- Fable 5.1 is optimized for the hardest long-horizon autonomous work. Give it a complete outcome-focused specification, explicit action boundaries, and infrastructure suitable for long asynchronous runs.
+*Fable 5.2 (and earlier Fable 5 models):*
+- Fable 5.2 is optimized for the hardest long-horizon autonomous work. Give it a complete outcome-focused specification, explicit action boundaries, and infrastructure suitable for long asynchronous runs.
 - Ground every long-run progress claim in actual tool results. Delegate independent workstreams to subagents when useful and establish interval-based verification for long builds; cap concurrency or spend when cost matters.
 
+*Opus 5.6 and Sonnet 5.6:*
+- Keep a prompt that works on 5.5; change only a behavior the user has seen. Start at `medium` effort (the default) and raise effort, not the wording, when reasoning is shallow.
+- They follow style rules literally: leave out bare "be concise", "drop grammar", all-caps emphasis, "think step by step" and "show your thinking".
+- Agentic prompt: ask for a one- or two-sentence plan before the first tool call and short updates at major steps. Say which warnings are things to check and which actions need approval.
+- Research outside coding: ask for narrow searches and small outputs. Work that must be complete (legal, full record): say not to set a length target or leave points out.
+- Strict word or character limit: ask to aim for about 70% of it. Number-only answer: ask to work the calculation out first. Time estimate: say whether people or Claude will do the work.
+- Page, artifact or 3D scene: add "Make visuals look better." to the user message (more output tokens); leave it out of plain text and coding tasks.
+
 *Opus 5.5 (and Opus 5):*
-- Opus 5.5 is the recommended starting point for complex agentic coding and enterprise work. Keep scope tight: "Deliver what was asked. Do not add features, refactors, or abstractions beyond the task."
+- Opus 5.5 is still served for complex agentic coding and enterprise work. Keep scope tight: "Deliver what was asked. Do not add features, refactors, or abstractions beyond the task."
 - Opus 5.5 already self-verifies strongly. Avoid redundant "double-check everything" instructions and verifier subagents for routine work; delegate only genuinely independent, sizeable tracks.
 
 *Sonnet 5.5 (and Sonnet 5):*
@@ -479,7 +487,7 @@ For prompts targeting agentic tools (Claude Code, Devin, Cursor, Windsurf, Cline
 
 1. Is the target tool correctly identified and the prompt formatted for its specific syntax?
 2. Are the most critical constraints in the first 30% of the generated prompt?
-3. Does every instruction use the strongest signal word? MUST over should. NEVER over avoid.
+3. Is every instruction stated plainly, with its reason where that helps? For current Claude models, no all-caps emphasis; for other tools, use it only where that tool needs it.
 4. Has every fabricated technique been removed?
 5. Has the token efficiency audit passed — every sentence load-bearing, no vague adjectives, format explicit, scope bounded?
 6. Would this prompt produce the right output on the first attempt?
