@@ -39,6 +39,7 @@ L'installation sauvegarde `~/.claude/CLAUDE.md`, `~/.claude.json` et `~/.claude/
 - `templates/` : 4 archétypes et la base commune.
 - `config/core.json` : source unique des plugins, marketplaces et outils, lue par les deux scripts `bootstrap-host`.
 - `plugins/raphael-core/` : 15 sous-agents répartis par modèle, 3 skills web, hook `▶ agent → modèle`.
+- `scripts/cloud-plugins.sh` : éteint dans les sessions cloud les plugins listés dans `config/core.json` (`disableSyncedPlugins`).
 - `scripts/validate.py` : validations exécutées dans le conteneur et par la CI.
 
 ## Étendre pour un projet
