@@ -92,4 +92,4 @@ case "$ARCHETYPE" in
 esac
 
 echo "Projet '$NOM' prêt (archétype : $ARCHETYPE, preset MCP : $PRESET)."
-echo "Règles propres au projet : $NOM/.claude/CLAUDE.md et $NOM/.claude/skills/."
+echo "Règles propres au projet : $NOM/AGENTS.md et $NOM/.claude/skills/."

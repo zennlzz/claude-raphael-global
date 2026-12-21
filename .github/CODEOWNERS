@@ -1,0 +1,8 @@
+# Fichiers qui décident de ce qui passe : revue par le propriétaire
+/.github/ @zennlzz
+/.claude/ @zennlzz
+/AGENTS.md @zennlzz
+/REVIEW.md @zennlzz
+/scripts/check.sh @zennlzz
+/CLAUDE.md @zennlzz
+/scripts/validate.py @zennlzz

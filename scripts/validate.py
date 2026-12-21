@@ -12,7 +12,7 @@ TEXT_EXT = {".md", ".json", ".toml", ".yaml", ".yml", ".sh", ".ps1", ".py", ".js
 ARCHETYPES = ["python-app", "web-fullstack", "data-ml", "blank"]
 PRESETS = ["global", "project-base", "project-web", "project-data", "project-excel"]
 SKILLS = ["spec-avant-code", "orchestration-agents", "handoff-inter-ia", "debug-systematique",
-          "test-ui-playwright", "qualite-et-securite", "os-ingenierie"]
+          "test-ui-playwright", "qualite-et-securite", "os-ingenierie", "prompt-master"]
 
 # Politique d'exclusion : aucun fichier ne cite l'outil exclu (expression construite pour ne pas se détecter).
 EXCLUDED_TOOL = re.compile("c[o]dex", re.I)
